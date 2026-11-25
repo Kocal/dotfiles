@@ -17,7 +17,7 @@ description: Fetch real GitHub data with the `gh` CLI instead of reconstructing 
 
 **Quote the part you acted on:** the failing log line, the review comment, the check name. The user should be able to audit your conclusion without re-running your commands.
 
-**Workflow rules live in `CLAUDE.md`, not here.** Its `Git & PR` and `Merging is mine, never yours` sections govern fork versus upstream, one PR = one commit, the PR template, and the fact that pushing and merging belong to the user alone. This file covers `gh` mechanics only. Where the two look like they disagree, `CLAUDE.md` wins.
+**Workflow rules live in `CLAUDE.md`, not here.** Its `Git & PR` and `Merging is mine, never yours` sections govern fork versus upstream, one PR = one commit, the PR template, and the fact that pushing, opening the PR and merging belong to the user alone. This file covers `gh` mechanics only. Where the two look like they disagree, `CLAUDE.md` wins.
 
 ## Reading issues and pull requests
 

@@ -16,7 +16,7 @@ If the target path already exists, do not overwrite it blindly. Inspect the exis
 1. Resolve the target name and clone URL.
 2. Ensure `.references/` exists at the root of the current repository.
 3. Clone the remote into `.references/<name>`.
-4. If the cloned repository does not contain an `AGENTS.md`, create one from the local repo's `AGENTS.md` or a minimal repository-specific template.
+4. If the cloned repository does not contain an `AGENTS.md`, create a minimal one that describes that repository.
 5. Report the created path and the remote URL used.
 6. Update the workspace `reference-repos.md` index when the curated set of references changes.
 

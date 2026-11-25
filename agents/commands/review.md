@@ -12,7 +12,7 @@ Review a pull request by checking it out locally for full access to files and gi
 
 5. **Explore commits**: run `git log <baseRefName>..HEAD --oneline` to list all commits in the PR.
 
-6. **Full diff**: run `git diff <baseRefName>...HEAD` for the complete diff — no API truncation.
+6. **Diff**: run `git diff <baseRefName>...HEAD --stat`, then the full diff. When it is large, read it file by file, most critical files first.
 
 7. **Analyze**: read critical changed files with the Read tool. Check tests, interfaces, config, docs.
 
@@ -27,5 +27,4 @@ Review a pull request by checking it out locally for full access to files and gi
 ## Notes
 
 - Always use the `baseRefName` from the PR metadata — never hardcode `main`.
-- For large diffs, read the most critical files directly instead of scanning the full diff.
 - If the repo has no local remote for the PR's fork, `gh pr checkout` handles it automatically.

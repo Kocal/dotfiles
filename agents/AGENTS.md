@@ -82,11 +82,11 @@ Defaults for Symfony applications when the project sets no rule of its own. Cont
 
 - Feature branches go to the `origin` fork and the PR opens from the fork. The push and the PR are mine to run: give me the commands, `git push -u origin <branch>` then `gh pr create --fill --head <fork-owner>:<branch>`.
 - NEVER push a feature branch or open a PR on `upstream`. `upstream` = fetch/sync canonical only.
-- Always check `git remote -v` + `gh repo view` before pushing/creating a PR.
+- Always check `git remote -v` + `gh repo view` before printing the push and PR commands.
 - One PR = one commit. Squash the work-in-progress commits before opening it. This is the default everywhere, and it is mandatory on Symfony projects.
 - That single commit carries the repo's `.github/PULL_REQUEST_TEMPLATE.md`, filled in: subject = the PR title, then the template's table/checklist answered for this PR (Bug fix, New feature, Deprecations, Documentation, Issues, License), then the description. Drop the template's `<!-- ... -->` authoring hints, they are instructions to the author, not content.
 - Keep every closing keyword the template asks for. On Symfony repos the Issues row reads `| Issues | Fix #1234` — dropping the `Fix #` and leaving a bare `#1234` means GitHub does not close the issue when the PR is merged, and someone has to close it by hand. Removing the surrounding `<!-- ... -->` hint is right; removing the `Fix #` is not. When the PR closes no issue, leave the row's value empty rather than inventing one.
-- Open the PR with `gh pr create --fill` so that commit message becomes the PR title and body. NEVER also pass a `--body`/`--body-file` alongside `--fill`: gh does not merge the two, `--body` takes precedence and overwrites the autofilled content, so the commit body never reaches the PR.
+- The PR command is `gh pr create --fill`, so the commit message becomes the PR title and body. NEVER also pass a `--body`/`--body-file` alongside `--fill`: gh does not merge the two, `--body` takes precedence and overwrites the autofilled content, so the commit body never reaches the PR.
 
 ## Merging is mine, never yours
 

@@ -31,7 +31,6 @@ description: Evidence-driven performance work on PHP and JS/TS. Find the hot pat
 | Timing an HTTP page without checking what came back | A lost session cookie or a redirect returns a smaller, faster page, and the "win" is an empty response. Log `%{http_code}` and `%{size_download}` next to every timing; both sides must match. |
 | `git checkout <branch> -- <file>` to compare | If the change is not committed, this **destroys it**. Use `git show <base>:<path>` instead, which writes to stdout and cannot touch the working tree. |
 | Blackfire numbers disagreeing with raw ones | Instrumentation costs per *call*, so it flattens wins that shrink work inside one call and inflates wins that remove calls. Report both. |
-| Grepping to confirm you removed something | Grep for what the reader sees, not the string you renamed. A renamed heading made a search come up clean while the whole dump was still in 14 PRs. |
 | `class_exists()` looks expensive | A hashtable lookup once the class is loaded, ~50-100ns. OPcache does not fold it, but it is already free. |
 | Extracting a helper to replace inline `substr()` | PHP method-call overhead can exceed the allocation removed. This can be a *regression*. |
 | Hoisting regex literals in JS | V8 caches the compiled regex per literal, expect ~0%. Caching a `new RegExp(dynamicPattern)` is a real win. |

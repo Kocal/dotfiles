@@ -59,14 +59,14 @@ Tone: upbeat and friendly, never corporate.
 
 ## Format
 
-The user reworked dense one-sentence posts into bullet lists with air around the link. Keep that shape from the first draft: one fact per bullet, and a blank line before the URL so the link stands on its own.
+Bullet lists with air around the link, not dense one-sentence posts: one fact per bullet, and a blank line before the URL so the link stands on its own.
 
 ### Thread post 1: the overview
 
 No links here. The links go in the replies, one per project.
 
 ```text
-Today is a special day 🎂 but also a release day 🎉
+Release day 🎉
 
 🚀 Symfony UX 3.7.2
 🔁 Symfony Reprise 1.4.0
@@ -102,7 +102,7 @@ https://github.com/symfony/webpack-encore-bundle/releases/tag/v2.4.3
 The same content as the thread, with room for a full sentence where a bullet would be too terse.
 
 ```text
-Today is a special day 🎂 but also a release day 🎉
+Release day 🎉
 
 <one line saying how many releases and of what>
 

@@ -56,7 +56,7 @@ Trace the production site, the one Sentry measures (edge, CDN, third-party tags 
 3. `performance_start_trace` with `reload`, `autoStop` and `ignoreCache` set to `true`, and **no `filePath`** (paths outside the MCP's workspace roots are refused).
 4. `performance_analyze_insight` with the `insightSetId` printed by the trace (`NAVIGATION_0`, then `NAVIGATION_1` for a second trace in the same tab) and one of the listed insights: `LCPBreakdown` and `LCPDiscovery` for LCP, `CLSCulprits` for CLS, `ForcedReflow` for long frames, `ImageDelivery` for image weight, `ThirdParties` for tags.
 
-Trace every state of a page that renders differently (finished vs upcoming, logged in vs not): they do not share the same problems. After an MCP reconnection the `pageId`s change: run `list_pages` again. LCP-specific work: **REQUIRED SUB-SKILL** `debug-optimize-lcp`.
+Trace every state of a page that renders differently (finished vs upcoming, logged in vs not): they do not share the same problems. After an MCP reconnection the `pageId`s change: run `list_pages` again. For LCP-specific work, load the `debug-optimize-lcp` skill.
 
 ## 4. Recurring causes
 

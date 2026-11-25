@@ -72,4 +72,4 @@ gh pr create --fill --base main --head FORK_OWNER:BRANCH
 
 `--head user:branch` accepts only a **user** as the owner. A fork living under an organisation cannot be expressed this way (cli/cli#10093), so let auto-detection handle it, which means making sure the branch is pushed and tracking `origin` before calling `gh pr create`.
 
-Pushing is denied to you. Print the push command and hand it to the user.
+Pushing and opening the PR are the user's to run. Print the push command, then the `gh pr create` command, and hand both over.
