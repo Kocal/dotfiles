@@ -81,7 +81,7 @@ Unless the user hands you numbers, measure them:
 2. Check out the previous tag and the new one as worktrees in `<repo>/.claude/worktrees/`, and symlink each copy's `vendor/<package>` to the matching worktree.
 3. Run `pmset -g` first. If the machine is on battery or in low power mode, ask the user to plug it in before measuring anything.
 4. Use the prod environment and the same cache state on both sides. Alternate the versions (6 runs of 60 requests each), compare the medians, and check that both sides render the same HTML (same hash).
-5. Cross-check with `blackfire run` (`--samples` is now a no-op). Remove the worktrees once the user has approved the numbers.
+5. Cross-check with `blackfire run` (`--samples` has no effect). Remove the worktrees once the user has approved the numbers.
 
 In the post, give the method in one sentence: the app and what it renders per request, the runs, the environment, the PHP and Twig versions.
 

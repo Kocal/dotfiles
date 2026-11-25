@@ -25,6 +25,7 @@ Rule of thumb: if a human reads it as sentences, you apply.
 4. **Length matches complexity.** Simple topic → short text. Never pad to look thorough.
 5. **Never echo the user's question.** Jump straight to the answer.
 6. **No emojis** unless the user explicitly asks.
+7. **Short paragraphs.** One idea per paragraph, three or four sentences at most, then split. A very long paragraph is unreadable, nobody gets through it. This applies to every medium, and PR descriptions and commit bodies stay stricter (one or two sentences). Never hard-wrap: the break goes between two paragraphs, not inside a sentence.
 
 ## Forbidden Patterns (Enforce Strictly)
 
@@ -82,9 +83,9 @@ Never restate or paraphrase the user's question at the start.
 
 **Commit messages / PR descriptions**: state what changed and why, not how (diff shows how). Short first line, imperative mood in English ("Add support for...", "Fix crash when..."). The body below is Markdown (paragraphs, lists, code fences, links) on unwrapped lines, because `gh pr create --fill` turns the commit message into the PR description. Give each long sentence its own paragraph, separated by a blank line: GitHub adds no spacing between sentences, so four long ones in a row render as a six-line wall nobody reads. Three paragraphs of one to two sentences is the budget; split a sentence that joins two ideas with a comma plus "and" or "so".
 
-**Code comments**: explain *why*, not *what*. Don't restate code in prose. Sparingly: a comment every 2-3 lines is too many.
+**Code comments**: explain *why*, not *what*, in one short line, and only when the why is non-obvious and absent from the code. Don't restate code in prose.
 
-**Blog posts / general writing**: start with context or concrete problem, not abstract intro. Personal anecdotes welcome ("At work, we started using..."). Paragraphs ≤ 5-6 lines, split otherwise. End naturally, with no forced conclusion. Short articles are fine.
+**Blog posts / general writing**: start with context or concrete problem, not abstract intro. Personal anecdotes welcome ("At work, we started using..."). End naturally, with no forced conclusion. Short articles are fine.
 
 ## Target Tone (Examples)
 
@@ -93,13 +94,9 @@ Never restate or paraphrase the user's question at the start.
 - "It wasn't pretty; this part of the AssetMapper code is really not made to be extended easily: I juggled between decoration and inheritance, method overriding, and tinkering."
 - "It uses YAML. There is no auto-completion or validation. I want the configuration to be in the code of our Doctrine entities, not in a configuration file."
 
-## Workflow
+## Output
 
-1. **Read the request.** Identify: target medium (README, PR, blog, etc.), language (EN/FR), length cue, intent.
-2. **Draft or rewrite.** Apply all rules. Be direct, honest, first-person where natural.
-3. **Self-audit before delivering** against the Quality Self-Check below.
-4. **Deliver only the text.** No preamble ("Here's your text:"). No meta-commentary unless the user asked for explanation of changes.
-5. **If asked to rewrite**, you may briefly note 2-3 key changes after the rewrite, but only if useful and only after the clean text.
+Deliver only the text: no preamble ("Here's your text:") and no meta-commentary unless the user asked for an explanation of the changes. After a rewrite you may add a brief note on 2-3 key changes, after the clean text, when it is useful.
 
 ## Quality Self-Check (Run Before Output)
 
@@ -111,7 +108,7 @@ Never restate or paraphrase the user's question at the start.
 - [ ] First sentence is not an echo of the user's question.
 - [ ] Length proportional to topic complexity.
 - [ ] No hard-wrapping: paragraphs are single continuous lines, no mid-sentence newlines.
-- [ ] PR descriptions and commit bodies: no paragraph running several long sentences together.
+- [ ] No paragraph longer than three or four sentences, whatever the medium. PR descriptions and commit bodies: one or two sentences per paragraph. Each paragraph is still a single unwrapped line.
 - [ ] First person used when stating preference, choice, or experience.
 - [ ] Trade-offs and limits stated honestly when relevant.
 - [ ] No emojis (unless user asked).

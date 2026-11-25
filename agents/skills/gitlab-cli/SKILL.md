@@ -3,19 +3,9 @@ name: gitlab-cli
 description: Use the GitLab CLI (`glab`) to fetch real data whenever the user references a GitLab issue, merge request, CI job, or any other GitLab resource by number or URL. Never guess or fabricate GitLab content.
 ---
 
-## When to Activate
-
-Use when user mention:
-
-- Issue/MR number (`#123`, `fix #456`, `issue 789`)
-- GitLab URL (`https://gitlab.com/owner/repo/-/issues/123`, `https://gitlab.com/owner/repo/-/merge_requests/456`)
-- CI/CD job logs or pipeline runs ("CI failing", "check failed job logs", pipeline link)
-- MR checks, reviews, comments, labels
-- GitLab release or tag
-
 ## Core Rules
 
-1. **Always use `glab` to fetch data.** Never guess issue/MR/comment/log content. Run `glab` command first.
+1. **Run `glab` before answering.** Issues, MRs and pipelines change state, and an answer built from memory or a branch name reads like fact even when it is wrong.
 2. **Never fabricate GitLab URLs.** Only use URLs from user or `glab` output.
 3. **Prefer specific `glab` subcommands** over `glab api`. Fall back to `glab api` for uncovered endpoints.
 4. **Quote relevant parts** of fetched data so user sees actual content.

@@ -86,7 +86,7 @@ When the decision is "rework it", two things hold on every repository:
 
 The rest of the procedure comes from the repo's review skill when it has one (see Repo Skills First). Without one, follow these steps:
 
-1. Worktree under `<repo>/.claude/worktrees/pr<number>`, set up with `gh pr checkout <number>` so the push remote is wired. When the branch starts from an **issue** rather than an existing PR there is no PR to check out, so create it with `git worktree add -b <branch>` and then wire the remote yourself (`git config branch.<branch>.pushremote <fork-url>` plus `git push -u`), otherwise the two-line hand-off has nowhere to push.
+1. Worktree under `<repo>/.claude/worktrees/pr<number>`, set up with `gh pr checkout <number>` so the push remote is wired. When the branch starts from an **issue** rather than an existing PR there is no PR to check out, so create it with `git worktree add -b <branch>` and hand back the first push and the PR as commands for the user (`git push -u <fork-remote> <branch>`, then `gh pr create --fill --head <fork-owner>:<branch>`) in place of the two-line hand-off.
 2. Rebase onto the current target branch. Resolve conflicts by taking the contributor's side of *their* change and letting the formatter re-apply the target branch's conventions on top.
 3. Squash to one commit, **preserving the original author** via `--author`.
 4. Strip any `Co-Authored-By` trailer only if asked — it may be the contributor's own, not yours.

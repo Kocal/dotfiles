@@ -3,10 +3,6 @@ name: sf-webpack-encore-release-notes
 description: Prepare a Webpack Encore release. Write the terse CHANGELOG.md entry and draft the GitHub release notes (GitHub-alert intro + auto-generated "What's Changed" + footer), then copy them to the clipboard. Never publishes the release. Use when releasing or writing the changelog / release notes for a version or tag.
 ---
 
-## When to Activate
-
-Use when the user asks to draft, write, or prepare the GitHub release notes for a Webpack Encore version or tag (e.g. "write the release notes for 7.2.0", "prepare the v7.2.0 release", "draft the GitHub release"). Also use when adding or updating the `CHANGELOG.md` entry for a version.
-
 ## Core Rules
 
 1. **Never publish the release.** Do not run `gh release create`, `gh release edit`, or anything that creates or edits a GitHub release. The maintainer publishes manually. Your output is text for them to paste into the release form.
@@ -31,12 +27,11 @@ gh api --method POST repos/{owner}/{repo}/releases/generate-notes \
   --jq .body
 ```
 
-Copy the assembled body to the clipboard and notify (macOS). Write the body to a temp file first (so backticks and `!` survive), then:
+Copy the assembled body to the clipboard and notify (macOS). Write the body to a file in this session's scratchpad first (so backticks and `!` survive), with `S` set to that directory, then:
 
 ```bash
-pbcopy < /tmp/encore-release-notes.md
+pbcopy < "$S/encore-release-notes.md"
 osascript -e 'display notification "Release notes copied to the clipboard" with title "sf-webpack-encore-release-notes" sound name "Glass"'
-rm /tmp/encore-release-notes.md
 ```
 
 Footer (the body ends with this, verbatim, including the leading `---` separator):

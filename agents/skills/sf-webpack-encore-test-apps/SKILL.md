@@ -1,17 +1,7 @@
 ---
 name: sf-webpack-encore-test-apps
-description: Add or modify a CI test app under test_apps/ in the symfony/webpack-encore repo. Enforces the lowest-peers naming convention, exact version pins, and matrix-entry layout in testing_apps.yml.
+description: Add or modify a CI test app under test_apps/ in the symfony/webpack-encore repo. Enforces the lowest-peers naming convention, exact version pins, and matrix-entry layout in testing_apps.yml. Use when, inside symfony/webpack-encore, the user asks in English or French ("ajoute une testing-app") for a new test app, a new lowest-peers edge (a TypeScript, Svelte or webpack-cli version), or a change to the testing_apps.yml matrix. Not for other repositories.
 ---
-
-## When to Activate
-
-Trigger when the user, working inside the `symfony/webpack-encore` repository, asks to:
-
-- "rajoute/ajoute une testing-app", "add a testing app", "new test_apps/…"
-- create a new directory under `test_apps/` to exercise a specific peer dependency edge (TypeScript version, Svelte version, fork-ts-checker branch, webpack-cli major, etc.)
-- update the CI matrix in `.github/workflows/testing_apps.yml`
-
-Do **not** activate for changes inside other repos, or for app code that has nothing to do with `test_apps/`.
 
 ## Core Rules
 

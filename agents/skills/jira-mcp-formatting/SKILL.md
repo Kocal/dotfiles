@@ -3,15 +3,6 @@ name: jira-mcp-formatting
 description: Write Jira descriptions and comments through the mcp-atlassian MCP server. Covers which Markdown actually survives the ADF conversion, the constructs that get mangled, and how to verify what was stored. Load before creating or updating any Jira issue.
 ---
 
-## When to Activate
-
-Use when about to write or edit Jira content through `mcp__mcp-atlassian__*` tools:
-
-- Creating an issue (`jira_create_issue`) or updating one (`jira_update_issue`)
-- Writing or editing a comment (`jira_add_comment`, `jira_edit_comment`)
-- The user asks for a panel, callout, `/info`, `/warning`, nested bullets, or a code snippet in a ticket
-- Something rendered wrong in Jira and the description has to be republished
-
 ## Core Rules
 
 1. **Write Markdown, not wiki markup.** The server converts Markdown to ADF on write. `{panel}`, `{code}` and other wiki macros are only handled on the *read* path.

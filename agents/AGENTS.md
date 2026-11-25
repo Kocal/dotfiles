@@ -1,7 +1,8 @@
+These rules win over any skill or plugin that says otherwise, notably on pushing, merging, worktree location, code comments and TwigComponent props.
+
 ## Output style
 
 - Always follow the rules in the `i-have-adhd:i-have-adhd` skill: action-first, numbered steps, no preamble, no closers, state restated each turn.
-- Arrows: use "->" (ASCII), never "→" (Unicode). Applies to generated text, not to existing source code.
 
 ## Development loop
 
@@ -21,9 +22,9 @@
 
 ## Code
 
-- Code comments: default = zero. Write one ONLY if the "why" is non-obvious and absent from the code. Forbidden: restating the code, ticket numbers, obvious context. One short line max.
-- NEVER write a comment that does not describe what the code actually does. No guessing, no extrapolating from a name, no carrying over a claim that was true before an edit. If you cannot verify it, do not write it.
-- NEVER rewrite, reword or move an existing comment unless it is ABSOLUTELY necessary (the code it documents changed and the comment is now wrong). Leaving a comment alone is always the safe default.
+- Code comments: none by default. Write one only when the "why" is non-obvious and absent from the code, in one short line. A comment never restates the code, cites a ticket number or states obvious context.
+- A comment describes what the code actually does: no guessing, no extrapolating from a name, no claim carried over from before an edit. If you cannot verify it, leave it out.
+- Leave existing comments as they are. Rewrite, reword or move one only when the code it documents changed and the comment is now wrong.
 - Identifiers in English: files, functions, methods, properties, variables, constants, Stimulus targets, values and actions. Comments and UI copy follow the project's language. Business vocabulary the codebase already names in another language (entities, enums) keeps that name.
 - Front-end code (Stimulus controllers, components, any JS/TS file): the controller stays thin, wiring only (targets, events, calls). Every piece of logic goes into its own small module, written that way from the first draft and not after review: parsing, formatting, computation, storage access, CSS/DOM reads, third-party plugins. Put it in the shared folder when it is generic, in the domain folder only when it is truly domain-specific, and give each module a unit test. Code copied from a third-party kit or library (kept close to upstream to stay resynchronisable) is exempt.
 - Translation keys: always the full key as a literal (`'cart.summary.title' | trans`), never built by concatenation, `sprintf()` or a template literal. A built key cannot be found by grep or by the IDE. When the key depends on an enum, a method with a `match` returns the full key for each case. Look for an existing key to reuse before adding one.
@@ -58,11 +59,12 @@ Defaults for Symfony applications when the project sets no rule of its own. Cont
 - NEVER hard-wrap prose. One paragraph = one long line, whatever the medium: commit messages, PR descriptions, GitHub/GitLab issues and comments, code reviews, README and docs, changelogs, release notes, blog posts, emails, chat messages. Blank lines between paragraphs and real list items are fine; mid-sentence newlines are not.
 - One exception, and only one: reStructuredText for Symfony projects (symfony-docs, the symfony.com blog), where the house convention is a hard wrap at ~80 columns. Those renderers reflow the text, so the ragged output this rule exists to prevent does not happen there. Never wrap inside code blocks or link targets.
 - This includes git commit bodies. `gh pr create --fill` reuses the commit message as the PR description, and a 72-col wrap renders as ragged garbage on GitHub. Subject line stays short and on one line; everything below it is plain Markdown (paragraphs, lists, code fences, links) written as long unwrapped lines.
+- Acronyms in a ticket, an issue, a PR description or a doc: on first mention, give the full name in parentheses, plus a few words on what it means. Readers include product owners and developers outside the topic. For a web performance metric or term (INP, CLS, LCP, FCP, TTFB, p75), link the full name to its web.dev article in the reader's language, e.g. `[Interaction to Next Paint](https://web.dev/articles/inp?hl=fr)`.
 - Length: default to the shortest text that changes what the reader will do next. An issue comment, a PR description or a commit body is not an investigation report; the evidence, the bisects and the version matrices stay in the chat unless asked for. When the target length is not specified, ask before writing.
-- Shape matters as much as length on GitHub: give every long sentence its own paragraph, separated by a blank line. Four long sentences run together render as a six-line wall that nobody reads. This does not contradict the no-hard-wrap rule above: the break goes between two sentences, never inside one.
+- Keep paragraphs short in every written medium (PR and MR descriptions, review comments, issues, blog posts, docs, code comments and docblocks): one idea each, three or four sentences at most, otherwise split. A very long paragraph is unreadable and nobody gets through it. PR descriptions and commit bodies keep their stricter budget of one or two sentences per paragraph. This does not contradict the no-hard-wrap rule above: a paragraph is still one line, and the break goes between two paragraphs, never inside a sentence.
 - Budget for a PR description or a commit body: three paragraphs at most, one or two sentences each. When a sentence carries two ideas joined by a comma plus "and" or "so", split it at the comma into two sentences instead of keeping it whole.
 - Same rule when briefing the natural-writing-editor agent: give it the two or three facts the reader needs, never the whole dossier. Feeding it everything is what produces the wall of text.
-- All prose for human readers goes through the natural-writing-editor agent.
+- Prose that leaves this terminal (PR, commit, issue, review, doc, message) goes through the natural-writing-editor agent.
 - When re-emitting the agent's output (heredoc, `--body`, a file, a terminal reply), copy it verbatim. Never re-wrap it on the way out; that is where the wrap usually creeps back in.
 - When a ticket or an issue points to existing code, link a permalink pinned to the SHA of `origin/<main>`, never a branch name. Check each line number with `git show origin/<main>:<path>`, not on the current branch, where the numbers drift.
 
@@ -78,7 +80,7 @@ Defaults for Symfony applications when the project sets no rule of its own. Cont
 
 ## Git & PR (repos with a fork: origin=fork, upstream=canonical)
 
-- ALWAYS push feature branches to the `origin` fork + open the PR from the fork (`gh pr create --head <fork-owner>:<branch>`).
+- Feature branches go to the `origin` fork and the PR opens from the fork. The push and the PR are mine to run: give me the commands, `git push -u origin <branch>` then `gh pr create --fill --head <fork-owner>:<branch>`.
 - NEVER push a feature branch or open a PR on `upstream`. `upstream` = fetch/sync canonical only.
 - Always check `git remote -v` + `gh repo view` before pushing/creating a PR.
 - One PR = one commit. Squash the work-in-progress commits before opening it. This is the default everywhere, and it is mandatory on Symfony projects.
