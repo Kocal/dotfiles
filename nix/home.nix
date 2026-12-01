@@ -20,6 +20,7 @@
     ./home/claude.nix
     ./home/opencode.nix
     ./home/modern-web-guidance.nix
+    ./home/rsdoctor-analysis.nix
   ];
 
   # Spotlight ignores symlinked apps, so copy the bundles instead.

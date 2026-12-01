@@ -9,5 +9,6 @@
 /troubleshooting/
 # Skills installes a la main, declares dans dotfiles.agents.unversionedSkills.
 /modern-web-guidance/
+/rsdoctor-analysis/
 # Skills du compte claude.ai, telecharges par Claude Code a chaque session.
 /synced/
