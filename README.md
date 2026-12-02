@@ -161,6 +161,21 @@ gh extension upgrade --all      # later, to pick up new releases
 
 gh-stack spots a branch that isn't on the remote yet by matching git's English "couldn't find remote ref", which the `LC_ALL=fr_FR.UTF-8` set in `home/zsh.nix` defeats, so `gh stack push` and `gh stack rebase` fail on any unpushed branch. The `gh` wrapper in `home/zsh/functions.zsh` forces `LC_ALL=C` for the `stack` subcommand only; drop it once upstream stops reading localized git output.
 
+**Claude Code plugins**: the versioned Claude settings declare the plugin marketplaces and enable the plugins, so Claude Code downloads them during the first session after `/login`. If one is missing from `/plugin`, install it by hand with `claude plugin install <plugin>@<marketplace>`.
+
+The first `drs` runs before any plugin is installed, so OpenCode gets no plugin skills or claude-mem yet. After that first Claude session, run `drs` again, then `opencode-install-claude-mem`:
+
+```shell
+# Run /login, then use one session so the plugins download
+claude
+
+# Sync the plugin skills into OpenCode
+drs
+
+# Set up claude-mem for OpenCode
+opencode-install-claude-mem
+```
+
 ## Maintenance
 
 ### Update
