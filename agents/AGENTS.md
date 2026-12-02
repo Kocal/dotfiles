@@ -11,7 +11,7 @@ These rules win over any skill or plugin that says otherwise, notably on pushing
     | Before you touch | Load |
     |---|---|
     | HTML, CSS, Twig markup or client-side JS/TS (UI, forms, dialogs, popovers, accessibility, dates), except copy-only or rename-only edits | `modern-web-guidance` |
-    | A Stimulus controller, Turbo, a TwigComponent or LiveComponent, UX Icons, UX Map | `stimulus`, `turbo`, `twig-component`, `live-component`, `ux-icons`, `ux-map` (`symfony-ux` when unsure) |
+    | A Stimulus controller, Turbo, a TwigComponent or LiveComponent, or any other Symfony UX package | `stimulus`, `turbo`, `twig-component`, `live-component`, the matching `ux-*` skill (`symfony-ux` when unsure) |
     | PHP or `.rst` docs for a pull request to Symfony itself (core, bundles, UX, AI) | `symfony-code-contribution`, `symfony-docs-contribution` |
     | Something slow, a benchmark, memory use | `sf-performance-optimization` |
     | Core Web Vitals: field data from Sentry, or LCP in the lab | `sentry-web-vitals`, `debug-optimize-lcp` |
