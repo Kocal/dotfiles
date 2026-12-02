@@ -72,7 +72,6 @@
     "defaultMode": "auto"
   },
   "model": "opus[1m]",
-  "autoCompactWindow": 500000,
   "hooks": {
     "PreToolUse": [
       {
@@ -160,9 +159,44 @@
   "effortLevel": "high",
   "modelSettings": {
     "claude-opus-5-5": {
-      "effortLevel": "xhigh"
+      "effortLevel": "xhigh",
+      "autoCompactWindow": "auto"
+    },
+    "claude-fable-5-2": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-sonnet-5-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-haiku-5-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-fable-5-1": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-sonnet-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-fable-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-4-8": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-opus-4-7": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-mythos-5-2": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-mythos-5-1": {
+      "autoCompactWindow": "auto"
     }
   },
+  "autoCompactWindow": 500000,
   "companyAnnouncements": [],
   "tui": "default",
   "theme": "auto",
