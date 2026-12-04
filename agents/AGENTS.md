@@ -92,10 +92,10 @@ Defaults for Symfony applications when the project sets no rule of its own. Cont
 
 - **NEVER merge a pull request.** Not with `gh pr merge`, not through the API, not because the CI is green, not because I picked an option whose label contained the word "merge". Merging is my call and mine only. Prepare everything up to the merge, then stop and hand it over. Never put "merge" in an AskUserQuestion option either.
 - `git push` is denied to you as well. Print the command and let me run it with the `!` prefix.
-- When you hand a branch back, give exactly **two lines**, nothing longer:
+- When you hand a branch back, give exactly **two lines**, nothing longer. `<repo>` is the repository's absolute path (`~/` is fine), so the `cd` works from any directory:
 
     ```
-    cd .claude/worktrees/pr<number>
+    cd <repo>/.claude/worktrees/pr<number>
     git push --force
     ```
 
@@ -104,5 +104,6 @@ Defaults for Symfony applications when the project sets no rule of its own. Cont
 ## Worktrees
 
 - Git worktrees go in `<repo>/.claude/worktrees/<name>`. Not the session scratchpad, not a sibling directory next to the repo.
-- Add `/.claude/worktrees/` to `.git/info/exclude` (local only, never the tracked `.gitignore`) so `git status` stays clean.
+- `/.claude/worktrees/` is in the global gitignore (`nix/home/git.nix`), so `git status` stays clean. Never add it to a repo's `.git/info/exclude` or tracked `.gitignore`.
+- Install the worktree's own dependencies (`composer install`, the JS install matching the lockfile) before running tests, lint or a build in it. Without its own `node_modules`, Node resolves imports from the main checkout's, so a dependency bump gets tested against the old versions.
 - Remove the worktree with `git worktree remove` once the branch is merged or abandoned.

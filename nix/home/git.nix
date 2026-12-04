@@ -30,6 +30,7 @@ in
       "webpack-encore/.npmrc"
       "symfony-webpack-encore-*.tgz"
       "**/.claude/settings.local.json"
+      "/.claude/worktrees/"
     ];
 
     # Machine-local / secret overrides, created with `touch ~/.gitconfig.local`.
