@@ -1,4 +1,4 @@
-{ config, pkgs, lib, profile, ... }:
+{ config, pkgs, lib, configName, ... }:
 let
   isLinux = pkgs.stdenv.hostPlatform.isLinux;
 in
@@ -114,12 +114,12 @@ in
         [[ -d /opt/homebrew/share/zsh/site-functions ]] && fpath+=(/opt/homebrew/share/zsh/site-functions)
       '')
 
-      # home-manager switch. The profile is baked in at build time, so `drs`
+      # home-manager switch. The config name is baked in at build time, so `drs`
       # rebuilds this machine's config. Absolute flake path so it works from any
       # directory.
       (lib.mkOrder 530 ''
         drs() {
-          home-manager switch -b hm-backup --flake "${config.dotfiles.dir}/nix#${profile}"
+          home-manager switch -b hm-backup --flake "${config.dotfiles.dir}/nix#${configName}"
         }
       '')
 
@@ -136,7 +136,7 @@ in
             cp "$tmp/flake.lock.bak" "$dir/flake.lock"; rm -rf "$tmp"; return 1
           fi
           _log_info "Building the would-be generation (not activated)..."
-          if ! nix build "$dir#homeConfigurations.${profile}.activationPackage" --out-link "$tmp/result"; then
+          if ! nix build "$dir#homeConfigurations.${configName}.activationPackage" --out-link "$tmp/result"; then
             cp "$tmp/flake.lock.bak" "$dir/flake.lock"; rm -rf "$tmp"; return 1
           fi
           _log_info "Version changes a 'dru' would apply:"
@@ -150,7 +150,7 @@ in
           _log_info "Updating flake inputs..."
           nix flake update --flake "$dir" || return 1
           _log_info "Applying (home-manager switch)..."
-          home-manager switch -b hm-backup --flake "$dir#${profile}" || return 1
+          home-manager switch -b hm-backup --flake "$dir#${configName}" || return 1
           _log_info "Upgrading Homebrew packages..."
           brew upgrade
         }

@@ -21,9 +21,9 @@
   let
     # One home-manager config per machine. `profile` (perso|boulot) is threaded
     # to every module so packages can diverge per machine.
-    mkHome = { username, profile }: home-manager.lib.homeManagerConfiguration {
+    mkHome = { configName, username, profile }: home-manager.lib.homeManagerConfiguration {
       pkgs = nixpkgs.legacyPackages.aarch64-darwin;
-      extraSpecialArgs = { inherit inputs profile; };
+      extraSpecialArgs = { inherit inputs profile configName; };
       modules = [
         ./home.nix
         {
@@ -36,7 +36,11 @@
   {
     # $ home-manager switch --flake .#perso
     # $ home-manager switch --flake .#boulot
-    homeConfigurations.perso = mkHome { username = "kocal"; profile = "perso"; };
-    homeConfigurations.boulot = mkHome { username = "kocal"; profile = "boulot"; };
+    # $ home-manager switch --flake .#boulot-ext
+    homeConfigurations = nixpkgs.lib.mapAttrs (configName: args: mkHome (args // { inherit configName; })) {
+      perso = { username = "kocal"; profile = "perso"; };
+      boulot = { username = "kocal"; profile = "boulot"; };
+      boulot-ext = { username = "halliaume.ext"; profile = "boulot"; };
+    };
   };
 }
