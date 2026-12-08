@@ -39,7 +39,7 @@ in
       };
     });
     default = { };
-    description = "MCP servers shared by every coding agent (Claude Code, OpenCode).";
+    description = "MCP servers shared by every coding agent (Claude Code, OpenCode, Codex).";
   };
 
   options.dotfiles.agents.unversionedSkills = lib.mkOption {

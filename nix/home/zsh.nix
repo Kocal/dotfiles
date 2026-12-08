@@ -1,4 +1,4 @@
-{ config, pkgs, lib, configName, ... }:
+{ config, pkgs, lib, configName, profile, ... }:
 let
   isLinux = pkgs.stdenv.hostPlatform.isLinux;
 in
@@ -67,8 +67,6 @@ in
       encore = "cd ~/workspace/symfony/webpack-encore";
       dotfiles = "cd ${config.dotfiles.dir}";
 
-      oc = "opencode";
-
       # git shortcuts (oh-my-zsh git plugin style)
       g = "git";
       ga = "git add";
@@ -95,6 +93,8 @@ in
       # nix garbage collect: delete all old generations, free the store
       # (prunes stale php-with-extensions builds, etc.). No rollback after.
       nix-clean = "nix-collect-garbage -d";
+    } // lib.optionalAttrs (profile == "perso") {
+      oc = "opencode";
     };
 
     initContent = lib.mkMerge [

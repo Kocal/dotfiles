@@ -1,6 +1,6 @@
 # Dotfiles
 
-macOS (Apple Silicon) dotfiles, built on home-manager (standalone, no nix-darwin). Everything is declarative in `nix/`, and nothing needs `sudo` for daily use. Two machines share one base: personal and work. They diverge only on a handful of packages, driven by a `profile` argument (`perso` / `boulot`) in `flake.nix`. Each config is named after its profile, not the hostname: `homeConfigurations.perso` and `homeConfigurations.boulot`. The repo is expected to live at `~/workspace/kocal/dotfiles`.
+macOS (Apple Silicon) dotfiles, built on home-manager (standalone, no nix-darwin). Everything is declarative in `nix/`, and nothing needs `sudo` for daily use. Personal and work machines share one base. They diverge on a handful of packages and on the coding agent, selected by a `profile` argument (`perso` / `boulot`) in `flake.nix`. Each config is named after its profile, not the hostname: `homeConfigurations.perso` and `homeConfigurations.boulot`, plus `homeConfigurations.boulot-ext`, which applies the `boulot` profile to a work Mac with another macOS user. The repo is expected to live at `~/workspace/kocal/dotfiles`.
 
 ## Install
 
@@ -19,7 +19,7 @@ xcode-select --install
 curl --proto '=https' --tlsv1.2 -L https://nixos.org/nix/install | sh
 ```
 
-Homebrew is required: it installs every package except PHP and the tools home-manager configures. Install it with the official installer, in `/opt/homebrew`; like Nix, that needs admin rights once. On boulot, the `cloudflare-warp` cask ships a .pkg, so its install also needs admin rights.
+Homebrew is required: it installs every package except PHP and the tools home-manager configures. Install it with the official installer, in `/opt/homebrew`; like Nix, that needs admin rights once. On perso, the `cloudflare-warp` cask ships a .pkg, so its install also needs admin rights.
 
 First run. Flakes are not enabled yet, home-manager enables them itself afterwards:
 
@@ -29,6 +29,8 @@ export NIX_CONFIG="experimental-features = nix-command flakes"
 nix run home-manager/release-26.05 -- switch -b hm-backup --flake "$PWD/nix#perso"
 # work
 nix run home-manager/release-26.05 -- switch -b hm-backup --flake "$PWD/nix#boulot"
+# work, boulot profile with another macOS user
+nix run home-manager/release-26.05 -- switch -b hm-backup --flake "$PWD/nix#boulot-ext"
 ```
 
 All subsequent rebuilds. The profile is baked into `drs` at build time, so the same command works on both machines:
@@ -42,7 +44,7 @@ home-manager switch -b hm-backup --flake "$PWD/nix#<profile>"
 ## Layout
 
 ```
-agents/             shared by Claude Code and OpenCode: AGENTS.md, commands/, skills/, subagents/
+agents/             shared by Claude Code, OpenCode and Codex: AGENTS.md, commands/, skills/, subagents/
 nix/
   flake.nix         flake inputs, one home-manager config per machine (mkHome)
   home.nix          home-manager entrypoint, imports everything below
@@ -58,10 +60,10 @@ nix/
     vite-plus.nix   sources Vite+ env from .zshrc (Node and package managers on perso)
     php.nix         PHP 8.2-8.5 (+ 8.1 on perso) + composer + symfony-cli
     docker.nix      ~/.docker/config.json symlinked out-of-store to nix/home/docker/
-    agents.nix      MCP servers shared by Claude Code and OpenCode
-    claude.nix      ~/.claude/* symlinked out-of-store to nix/home/claude/ and agents/
-    opencode.nix    OpenCode config, permissions and plugins (files in nix/home/opencode/)
-    ghostty.nix     Ghostty config (app itself is a Homebrew cask)
+    agents.nix      MCP servers shared by Claude Code, OpenCode and Codex
+    claude.nix      ~/.claude/* symlinked out-of-store to nix/home/claude/ and agents/, perso only
+    opencode.nix    OpenCode config, permissions and plugins (files in nix/home/opencode/), perso only
+    codex.nix       Codex config, rules, subagents and skills, boulot only
 ```
 
 ### Packages
@@ -70,18 +72,19 @@ CLI tools are Homebrew formulae, listed in `brews` in `nix/home/homebrew.nix`. `
 
 VS Code is a cask too: `home/vscode.nix` sets `programs.vscode.package = null`, so home-manager only manages its settings and extensions.
 
-GUI apps, the JetBrains Mono Nerd Font and Claude Code are Homebrew casks, listed in `nix/home/homebrew.nix`. App casks install into `/Applications` and update in place, unlike read-only Nix store copies. Claude Code uses `claude-code@latest`, which gets new releases sooner than the plain `claude-code` cask. Current casks include Ghostty, 1Password, OrbStack, JetBrains Toolbox, Firefox, Rectangle Pro, UTM, VS Code, VLC, and others; Brave, mGBA, Ankama, YACReader, Notion, Transmission, Ultimaker Cura and Tailscale are personal-only.
+GUI apps, the JetBrains Mono Nerd Font and Claude Code are Homebrew casks, listed in `nix/home/homebrew.nix`. App casks install into `/Applications` and update in place, unlike read-only Nix store copies. Claude Code uses `claude-code@latest`, which gets new releases sooner than the plain `claude-code` cask. Current casks include 1Password, OrbStack, JetBrains Toolbox, Firefox, Rectangle Pro, UTM, VS Code, VLC, and others. Claude, Claude Code, OpenCode, Cloudflare WARP, Google Chrome, the Android platform tools, Brave, mGBA, Ankama, YACReader, Notion, Transmission, Ultimaker Cura and Tailscale are personal-only.
 
 Each switch generates a Brewfile and runs `brew bundle --no-upgrade`, which installs missing formulae and casks but never upgrades or uninstalls anything. The module writes every fully qualified entry (`tap/name`, i.e. from a third-party tap) with `trusted: true` in the Brewfile, so `brew bundle` trusts it itself. If Homebrew isn't installed in `/opt/homebrew`, the step is skipped with a warning.
 
 ### Per-machine packages (perso / boulot)
 
-`flake.nix` builds one config per machine through a `mkHome` helper, each passing a `profile` (`perso` or `boulot`). Almost everything is shared; the profile only adds personal extras, via `lib.optionals (profile == "perso")`:
+`flake.nix` builds one config per machine through a `mkHome` helper, each passing a `profile` (`perso` or `boulot`). Almost everything is shared; the profile adds per-machine extras via `lib.optionals`:
 
-- **perso only**: the yt-dlp and upsun-cli brews (with the upsun tap), and the Brave, mGBA, Ankama, YACReader, Notion, Transmission, Ultimaker Cura and Tailscale casks (`home/homebrew.nix`), JDK 21 and 25 (`openjdk@*` brews, wired up in `home/java.nix`), and PHP 8.1 with its EOL `permittedInsecurePackages` entry (`home/php.nix`). Perso also gets Node from Vite+ (`home/vite-plus.nix`) instead of fnm.
+- **perso only**: the yt-dlp and upsun-cli brews (with the upsun tap), the Claude, Claude Code, OpenCode, Cloudflare WARP, Google Chrome, Android platform tools, Brave, mGBA, Ankama, YACReader, Notion, Transmission, Ultimaker Cura and Tailscale casks (`home/homebrew.nix`), Claude Code and OpenCode configs (`home/claude.nix`, `home/opencode.nix`), JDK 21 and 25 (`openjdk@*` brews, wired up in `home/java.nix`), and PHP 8.1 with its EOL `permittedInsecurePackages` entry (`home/php.nix`). Perso also gets Node from Vite+ (`home/vite-plus.nix`) instead of fnm.
+- **boulot only**: the awscli and k9s brews, the Codex config (`home/codex.nix`), and Node from fnm (`home/node.nix`).
 - **shared** (both machines): everything else, VLC included.
 
-The work machine (`boulot`) gets the shared base and none of those extras. To scope a package to one machine, wrap it in `lib.optionals (profile == "perso") [ ... ]` in the relevant file.
+To scope a package to one machine, wrap it in `lib.optionals (profile == "perso") [ ... ]` in the relevant file.
 
 ### Home-manager modules
 
@@ -91,17 +94,17 @@ The work machine (`boulot`) gets the shared base and none of those extras. To sc
 - **node** (`home/node.nix`): fnm as the version manager, boulot only. Nix installs fnm itself; you still need to run `fnm install --lts` (or a specific version) after first setup.
 - **vite-plus** (`home/vite-plus.nix`): perso only. Sources `~/.config/vite-plus/env` from `.zshrc`, so `vp` and its node/npm/pnpm/yarn shims are on PATH. The shims pick the Node version from `.nvmrc`, `.node-version`, `engines.node` or `devEngines.runtime`, and download a missing version on first use. Vite+ itself is installed outside Nix (see Post-install).
 - **php** (`home/php.nix`): PHP 8.2-8.5 (plus 8.1 on the personal machine only), each with opcache, xdebug, apcu, blackfire probe, xsl, redis, amqp, and imagick. Default unversioned `php` is 8.4. Versioned binaries (`php8.2` ... `php8.5`, and `php8.1` on perso) are on PATH so the Symfony CLI picks the right one via `.php-version`. PHP 8.1 comes from the `phps` input (EOL, dropped from nixpkgs) and is installed on perso only.
-- **claude** (`home/claude.nix`): `~/.claude/settings.json` and `~/.claude/agent-memory/` are out-of-store symlinks into `nix/home/claude/`. `~/.claude/CLAUDE.md`, `~/.claude/agents/`, `~/.claude/commands/` and `~/.claude/skills/` point into the repo's `agents/` (`AGENTS.md`, `subagents/`, `commands/`, `skills/`), which OpenCode reads too. Claude's runtime writes land in the repo, not in a read-only store path.
-- **agents** (`home/agents.nix`): the MCP servers used by both tools, defined once. The module also runs a LaunchAgent that sends SIGTERM to the shared debug Chrome Canary (the one the chrome-devtools MCP drives) when macOS announces a logout, restart or shutdown, because a "beforeunload" dialog held by the MCP keeps that Chrome from quitting and aborts restarts and macOS updates. Its log is `~/Library/Logs/chrome-devtools-mcp-quit-on-logout.log`.
+- **claude** (`home/claude.nix`), perso only: `~/.claude/settings.json` and `~/.claude/agent-memory/` are out-of-store symlinks into `nix/home/claude/`. `~/.claude/CLAUDE.md`, `~/.claude/agents/`, `~/.claude/commands/` and `~/.claude/skills/` point into the repo's `agents/` (`AGENTS.md`, `subagents/`, `commands/`, `skills/`), which OpenCode reads too. Claude's runtime writes land in the repo, not in a read-only store path.
+- **agents** (`home/agents.nix`): the MCP servers used by every agent, defined once. The module also runs a LaunchAgent that sends SIGTERM to the shared debug Chrome Canary (the one the chrome-devtools MCP drives) when macOS announces a logout, restart or shutdown, because a "beforeunload" dialog held by the MCP keeps that Chrome from quitting and aborts restarts and macOS updates. Its log is `~/Library/Logs/chrome-devtools-mcp-quit-on-logout.log`.
 - **opencode** (`home/opencode.nix`): see [OpenCode](#opencode).
-- **modern-web-guidance** (`home/modern-web-guidance.nix`): the Modern Web Guidance skill is installed by hand into `agents/skills/` with `npx -y modern-web-guidance@latest install -g -a claude-code --copy -y`, and Claude Code and OpenCode both read it from there (the activation prints that command when the skill is missing). It is listed in `dotfiles.agents.unversionedSkills`, so the `.gitignore` generated by `home/claude.nix` keeps it out of git. The module also sets `DISABLE_TELEMETRY=1`, which turns off Claude Code's own telemetry too.
+- **codex** (`home/codex.nix`): see [Codex](#codex).
+- **modern-web-guidance** (`home/modern-web-guidance.nix`): the Modern Web Guidance skill is installed by hand into `agents/skills/` with `npx -y modern-web-guidance@latest install -g -a claude-code --copy -y`, and Claude Code and OpenCode both read it from there (the activation prints that command when the skill is missing). It is listed in `dotfiles.agents.unversionedSkills`, so the `.gitignore` generated by `home/claude.nix` keeps it out of git. The module also sets `DISABLE_TELEMETRY=1`, which turns off Claude Code's own telemetry too. On boulot, the activation looks in `~/.agents/skills/` instead, where Codex reads skills, and prints the same command with `-a codex`.
 - **rsdoctor-analysis** (`home/rsdoctor-analysis.nix`): the Rsdoctor skill, which analyzes Rspack and Webpack bundles from Rsdoctor data, is set up like modern-web-guidance: installed by hand with `pnpm dlx skills add rstackjs/agent-skills --skill rsdoctor-analysis -g -a claude-code --copy -y` (the activation prints that command when it is missing) and listed in `dotfiles.agents.unversionedSkills` to stay out of git. Without `-a claude-code --copy`, the `skills` CLI installs it in `~/.agents/skills/` instead of the repo.
 - **docker** (`home/docker.nix`): `~/.docker/config.json` symlinked out-of-store to `nix/home/docker/config.json`, so `docker login` / `docker context use` writes land in the repo instead of failing against a read-only store path. Sets `credsStore = osxkeychain` (the helper OrbStack ships); this replaced a stray global `ecr-login` default that broke every Docker Hub pull once the Brew-installed helper disappeared in the Nix migration.
-- **ghostty** (`home/ghostty.nix`): config written to `~/.config/ghostty/config` by home-manager. The app itself is a cask; nixpkgs ghostty is broken on darwin.
 
 ### OpenCode
 
-OpenCode is the `opencode` formula plus the `opencode-desktop` cask. It uses Claude through its built-in Claude Agent provider, which reuses the Claude Code login, so there is no API key. Once per machine, run `/connect` in OpenCode and pick Claude Agent.
+On perso, OpenCode is the `opencode` formula plus the `opencode-desktop` cask. It uses Claude through its built-in Claude Agent provider, which reuses the Claude Code login, so there is no API key. Once per machine, run `/connect` in OpenCode and pick Claude Agent.
 
 `~/.config/opencode/opencode.json` is a real file, merged at every switch. Nix owns these keys: `$schema`, `update` (`disable`), `model` (`claude-agent/opus#xhigh`), `worktree` (OpenCode worktrees go in `<repo>/.claude/worktrees/`), `agents.title`, `agents.general`, `agents.build`, `agents.plan` and `agents.explore`, `instructions`, `plugins` and `permissions`. The old `autoupdate` key is removed from the file. `agents.build` and `agents.plan` repeat `claude-agent/opus#xhigh` because OpenCode drops the `#xhigh` variant from the root `model`. In `mcp`, only `chrome-devtools` and `claude-mem` are overwritten. Any other key you add is kept.
 
@@ -128,7 +131,17 @@ After an OpenCode upgrade, compare the output of `opencode debug agents` with th
 
 A running OpenCode background service keeps the plugins it already loaded. After a switch that changes plugins, quit your OpenCode sessions, or test with `opencode run --standalone`.
 
-On boulot, before the first switch, move `~/.claude/commands/*.md` into `agents/commands/` and commit them: the switch replaces that directory with a link and warns about files missing there. Then switch, run `/connect` (Claude Agent), then `opencode-install-claude-mem`.
+### Codex
+
+On boulot, Codex replaces Claude Code and OpenCode. Codex itself is installed by hand, outside Nix, and `home/codex.nix` points it at the same `agents/` folder:
+
+- `~/.codex/AGENTS.md` is the shared `agents/AGENTS.md`, and `~/.codex/prompts` is `agents/commands/`, so `/review` becomes `/prompts:review`.
+- Each `agents/subagents/*.md` becomes a custom agent in `~/.codex/agents/<name>.toml`, with the Markdown body as its instructions. The Claude-only fields (`tools`, `model`, `memory`) and the agent memory section are dropped.
+- `~/.agents/skills/` gets one link per versioned skill of `agents/skills/`, plus the skills of the Claude plugins (chrome-devtools-mcp, i-have-adhd, symfony-ux-skills, symfony-contribution-skills). Those come from flake inputs, so `dru` updates them. A skill added to `agents/skills/` shows up after the next `drs`.
+- `~/.codex/rules/dotfiles.rules` forbids the commands of Claude's `permissions.deny`. Codex rules only match literal prefixes, so `curl * | sh` forbids every `sh` command. The `Read` and `Edit` denies have no equivalent.
+
+`~/.codex/config.toml` is a real file, because Codex writes trusted projects and notices into it. Each switch merges in `mcp_servers.chrome-devtools` and `analytics.enabled = false`, and keeps every other key. The merge goes through yq, so it drops any comment in the file.
+
 
 ## Post-install
 
@@ -161,7 +174,7 @@ gh extension upgrade --all      # later, to pick up new releases
 
 gh-stack spots a branch that isn't on the remote yet by matching git's English "couldn't find remote ref", which the `LC_ALL=fr_FR.UTF-8` set in `home/zsh.nix` defeats, so `gh stack push` and `gh stack rebase` fail on any unpushed branch. The `gh` wrapper in `home/zsh/functions.zsh` forces `LC_ALL=C` for the `stack` subcommand only; drop it once upstream stops reading localized git output.
 
-**Claude Code plugins**: the versioned Claude settings declare the plugin marketplaces and enable the plugins, so Claude Code downloads them during the first session after `/login`. If one is missing from `/plugin`, install it by hand with `claude plugin install <plugin>@<marketplace>`.
+**Claude Code plugins** (perso): the versioned Claude settings declare the plugin marketplaces and enable the plugins, so Claude Code downloads them during the first session after `/login`. If one is missing from `/plugin`, install it by hand with `claude plugin install <plugin>@<marketplace>`.
 
 The first `drs` runs before any plugin is installed, so OpenCode gets no plugin skills or claude-mem yet. After that first Claude session, run `drs` again, then `opencode-install-claude-mem`:
 

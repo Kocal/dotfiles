@@ -1,5 +1,21 @@
 {
   "nodes": {
+    "chrome-devtools-mcp": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796742642,
+        "narHash": "sha256-f9Cqsaev82+PjUGp9gnPKy/nly6adS6ZOWyDEOTHx4U=",
+        "owner": "ChromeDevTools",
+        "repo": "chrome-devtools-mcp",
+        "rev": "df9c2410fd016eb67514afb07f5b2d8c548b6cc7",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ChromeDevTools",
+        "repo": "chrome-devtools-mcp",
+        "type": "github"
+      }
+    },
     "flake-compat": {
       "flake": false,
       "locked": {
@@ -34,6 +50,22 @@
         "owner": "nix-community",
         "ref": "release-26.05",
         "repo": "home-manager",
+        "type": "github"
+      }
+    },
+    "i-have-adhd": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796699157,
+        "narHash": "sha256-1qv9ndQJOBRHzoCQUg61IZ+ZIi2LRY2sVa7ZU9oV/5M=",
+        "owner": "ayghri",
+        "repo": "i-have-adhd",
+        "rev": "a4335cffce3664fbbd2731f6f7f376972641a3d8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ayghri",
+        "repo": "i-have-adhd",
         "type": "github"
       }
     },
@@ -96,10 +128,46 @@
     },
     "root": {
       "inputs": {
+        "chrome-devtools-mcp": "chrome-devtools-mcp",
         "home-manager": "home-manager",
+        "i-have-adhd": "i-have-adhd",
         "nix-vscode-extensions": "nix-vscode-extensions",
         "nixpkgs": "nixpkgs",
-        "phps": "phps"
+        "phps": "phps",
+        "symfony-contribution-skills": "symfony-contribution-skills",
+        "symfony-ux-skills": "symfony-ux-skills"
+      }
+    },
+    "symfony-contribution-skills": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794122409,
+        "narHash": "sha256-IZTiYx5mXUz8kn2ZtSJmbIH0j10GgnBDJnO5aT8/MhM=",
+        "owner": "kocal",
+        "repo": "symfony-contribution-skills",
+        "rev": "63c63c20c0af5d01a46c22287d2e734833b18afb",
+        "type": "github"
+      },
+      "original": {
+        "owner": "kocal",
+        "repo": "symfony-contribution-skills",
+        "type": "github"
+      }
+    },
+    "symfony-ux-skills": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796182444,
+        "narHash": "sha256-60Ij9J/rSWmA1TmIOhc5TH09xP+se3A6t8DvACm18DY=",
+        "owner": "smnandre",
+        "repo": "symfony-ux-skills",
+        "rev": "78c25ed0b79bcc21d7611002dc81d8b87c3316e2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "smnandre",
+        "repo": "symfony-ux-skills",
+        "type": "github"
       }
     }
   },

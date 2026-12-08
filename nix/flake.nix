@@ -15,6 +15,12 @@
     # EOL PHP versions (8.1, 8.0, ...) not in nixpkgs anymore.
     phps.url = "github:fossar/nix-phps";
     phps.inputs.nixpkgs.follows = "nixpkgs";
+
+    # Claude Code plugins whose skills Codex gets without Claude Code (home/codex.nix).
+    chrome-devtools-mcp = { url = "github:ChromeDevTools/chrome-devtools-mcp"; flake = false; };
+    i-have-adhd = { url = "github:ayghri/i-have-adhd"; flake = false; };
+    symfony-ux-skills = { url = "github:smnandre/symfony-ux-skills"; flake = false; };
+    symfony-contribution-skills = { url = "github:kocal/symfony-contribution-skills"; flake = false; };
   };
 
   outputs = inputs@{ nixpkgs, home-manager, ... }:

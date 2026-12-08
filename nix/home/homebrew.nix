@@ -27,7 +27,6 @@ let
     "jq"
     "make" # installs `gmake`, home/zsh.nix puts its `make` gnubin on PATH
     "mkcert"
-    "opencode"
     "ripgrep"
     "rustup" # keg-only: not linked into /opt/homebrew/bin, home/zsh.nix adds it to PATH
     "tree"
@@ -40,6 +39,7 @@ let
   ++ lib.optionals isPerso [
     "openjdk@21" # keg-only, home/java.nix points JAVA_HOME and Gradle at it
     "openjdk@25"
+    "opencode"
     "upsun/tap/upsun-cli"
     "yt-dlp"
   ]
@@ -53,24 +53,16 @@ let
   casks = [
     "1password" # strict location/signing, unreliable from a nix copy
     "1password-cli" # `op`
-    "claude" # desktop app, not in nixpkgs
-    "cloudflare-warp" # needs the signed system network extension
-    "ghostty" # nixpkgs ghostty is broken on darwin
     "handy" # not in nixpkgs
     "imageoptim" # not in nixpkgs
     "affinity" # not in nixpkgs (proprietary Serif)
     "inkscape" # nixpkgs build broken on darwin (appstream/libadwaita)
-    "pinta" # nixpkgs build broken on darwin (appstream/libadwaita)
     "vorssaint/tap/vorssaint" # third-party vendor tap, not in core homebrew-cask
-    "google-chrome" # nixpkgs google-chrome is linux-only
-    "google-chrome@canary" # debug browser for the chrome-devtools MCP (home/claude.nix), separate bundle so the Dock icon never activates it
+    "google-chrome@canary" # debug browser for the chrome-devtools MCP (home/agents.nix), separate bundle so the Dock icon never activates it
     "vlc" # nixpkgs vlc is unreliable on darwin
-    "android-platform-tools" # `adb`/`fastboot`
-    "claude-code@latest" # `claude`; the plain `claude-code` cask lags behind
     "firefox"
     "font-jetbrains-mono-nerd-font"
     "jetbrains-toolbox"
-    "opencode-desktop"
     "orbstack"
     "rectangle-pro"
     "utm"
@@ -78,6 +70,12 @@ let
   ]
   # perso-only casks
   ++ lib.optionals isPerso [
+    "claude" # desktop app, not in nixpkgs
+    "claude-code@latest" # `claude`; the plain `claude-code` cask lags behind
+    "opencode-desktop"
+    "cloudflare-warp" # needs the signed system network extension
+    "google-chrome" # nixpkgs google-chrome is linux-only
+    "android-platform-tools" # `adb`/`fastboot`
     "mgba-app" # nixpkgs mgba is linux-only
     "ankama" # nixpkgs ankama-launcher is linux-only
     "yacreader" # nixpkgs build pulls linux-only pipewire on darwin

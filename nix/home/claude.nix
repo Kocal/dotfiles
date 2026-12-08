@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, profile, ... }:
 let
   # Live path to this repo's claude config (working tree, not the Nix store).
   claudeSrc = "${config.dotfiles.dir}/nix/home/claude";
@@ -96,34 +96,36 @@ let
   '';
 in
 {
-  # Out-of-store symlinks so runtime edits/writes by Claude land back in the repo
-  # (a plain `.source = ./file` would copy to a read-only store path, and writes
-  # would fail). Whole directories are symlinked so new files (skills, memories)
-  # created at runtime also land in the repo.
-  home.file = {
-    ".claude/settings.json".source = link "settings.json";
-    ".claude/statusline-command.sh".source = link "statusline-command.sh";
-    ".claude/deny-guard.sh".source = link "deny-guard.sh";
-    ".claude/CLAUDE.md".source = agentsLink "AGENTS.md";
-    ".claude/agents".source = agentsLink "subagents";
-    ".claude/commands".source = agentsLink "commands";
-    ".claude/skills".source = agentsLink "skills";
-    ".claude/agent-memory".source = link "agent-memory";
+  config = lib.mkIf (profile == "perso") {
+    # Out-of-store symlinks so runtime edits/writes by Claude land back in the repo
+    # (a plain `.source = ./file` would copy to a read-only store path, and writes
+    # would fail). Whole directories are symlinked so new files (skills, memories)
+    # created at runtime also land in the repo.
+    home.file = {
+      ".claude/settings.json".source = link "settings.json";
+      ".claude/statusline-command.sh".source = link "statusline-command.sh";
+      ".claude/deny-guard.sh".source = link "deny-guard.sh";
+      ".claude/CLAUDE.md".source = agentsLink "AGENTS.md";
+      ".claude/agents".source = agentsLink "subagents";
+      ".claude/commands".source = agentsLink "commands";
+      ".claude/skills".source = agentsLink "skills";
+      ".claude/agent-memory".source = link "agent-memory";
+    };
+
+    home.activation.claudeWarnCommands =
+      lib.hm.dag.entryBefore [ "checkLinkTargets" ] "$DRY_RUN_CMD ${warnClaudeCommands} || true";
+
+    # MCP servers can only be declared in ~/.claude.json, which also holds runtime
+    # state (history, per-project data, OAuth tokens), so it cannot be symlinked
+    # like the files above. The merge overwrites the servers declared here and
+    # leaves the rest of the file alone.
+    home.activation.claudeMcpServers =
+      lib.hm.dag.entryAfter [ "writeBoundary" ] "$DRY_RUN_CMD ${mergeMcpServers}";
+
+    # The chrome-devtools plugin is disabled (its MCP server ships hardcoded args
+    # and Claude Code has no way to override them), so its skills are copied in
+    # instead. The generated .gitignore keeps them out of the repo.
+    home.activation.claudePluginSkills =
+      lib.hm.dag.entryAfter [ "writeBoundary" ] "$DRY_RUN_CMD ${syncPluginSkills}";
   };
-
-  home.activation.claudeWarnCommands =
-    lib.hm.dag.entryBefore [ "checkLinkTargets" ] "$DRY_RUN_CMD ${warnClaudeCommands} || true";
-
-  # MCP servers can only be declared in ~/.claude.json, which also holds runtime
-  # state (history, per-project data, OAuth tokens), so it cannot be symlinked
-  # like the files above. The merge overwrites the servers declared here and
-  # leaves the rest of the file alone.
-  home.activation.claudeMcpServers =
-    lib.hm.dag.entryAfter [ "writeBoundary" ] "$DRY_RUN_CMD ${mergeMcpServers}";
-
-  # The chrome-devtools plugin is disabled (its MCP server ships hardcoded args
-  # and Claude Code has no way to override them), so its skills are copied in
-  # instead. The generated .gitignore keeps them out of the repo.
-  home.activation.claudePluginSkills =
-    lib.hm.dag.entryAfter [ "writeBoundary" ] "$DRY_RUN_CMD ${syncPluginSkills}";
 }

@@ -12,13 +12,13 @@
     ./home/go.nix
     ./home/java.nix
     ./home/php.nix
-    ./home/ghostty.nix
     ./home/vscode.nix
     ./home/chrome.nix
     ./home/docker.nix
     ./home/agents.nix
     ./home/claude.nix
     ./home/opencode.nix
+    ./home/codex.nix
     ./home/modern-web-guidance.nix
     ./home/rsdoctor-analysis.nix
   ];

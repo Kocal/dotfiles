@@ -1,4 +1,4 @@
-{ config, lib, pkgs, ... }:
+{ config, lib, pkgs, profile, ... }:
 let
   opencodeSrc = "${config.dotfiles.dir}/nix/home/opencode";
 
@@ -260,41 +260,43 @@ let
   '';
 in
 {
-  home.packages = [ installClaudeMem ];
+  config = lib.mkIf (profile == "perso") {
+    home.packages = [ installClaudeMem ];
 
-  home.file.".config/opencode/AGENTS.md".source =
-    config.lib.file.mkOutOfStoreSymlink "${config.dotfiles.dir}/agents/AGENTS.md";
+    home.file.".config/opencode/AGENTS.md".source =
+      config.lib.file.mkOutOfStoreSymlink "${config.dotfiles.dir}/agents/AGENTS.md";
 
-  home.file.".config/opencode/commands/simplify.md".source =
-    config.lib.file.mkOutOfStoreSymlink "${config.dotfiles.dir}/nix/home/opencode/commands/simplify.md";
+    home.file.".config/opencode/commands/simplify.md".source =
+      config.lib.file.mkOutOfStoreSymlink "${config.dotfiles.dir}/nix/home/opencode/commands/simplify.md";
 
-  home.file.".config/opencode/plugins/deny-guard.ts".source =
-    config.lib.file.mkOutOfStoreSymlink "${config.dotfiles.dir}/nix/home/opencode/plugins/deny-guard.ts";
+    home.file.".config/opencode/plugins/deny-guard.ts".source =
+      config.lib.file.mkOutOfStoreSymlink "${config.dotfiles.dir}/nix/home/opencode/plugins/deny-guard.ts";
 
-  home.file.".config/opencode/plugins/claude-memory.ts".source =
-    config.lib.file.mkOutOfStoreSymlink "${config.dotfiles.dir}/nix/home/opencode/plugins/claude-memory.ts";
+    home.file.".config/opencode/plugins/claude-memory.ts".source =
+      config.lib.file.mkOutOfStoreSymlink "${config.dotfiles.dir}/nix/home/opencode/plugins/claude-memory.ts";
 
-  home.file.".config/opencode/plugins/statusline".source =
-    config.lib.file.mkOutOfStoreSymlink "${config.dotfiles.dir}/nix/home/opencode/tui-plugins/statusline";
+    home.file.".config/opencode/plugins/statusline".source =
+      config.lib.file.mkOutOfStoreSymlink "${config.dotfiles.dir}/nix/home/opencode/tui-plugins/statusline";
 
-  home.activation.opencodeConfig =
-    lib.hm.dag.entryAfter [ "writeBoundary" ] "$DRY_RUN_CMD ${mergeConfig}";
+    home.activation.opencodeConfig =
+      lib.hm.dag.entryAfter [ "writeBoundary" ] "$DRY_RUN_CMD ${mergeConfig}";
 
-  home.activation.opencodeCliConfig =
-    lib.hm.dag.entryAfter [ "writeBoundary" ] "$DRY_RUN_CMD ${mergeCliConfig}";
+    home.activation.opencodeCliConfig =
+      lib.hm.dag.entryAfter [ "writeBoundary" ] "$DRY_RUN_CMD ${mergeCliConfig}";
 
-  home.activation.opencodeSharedCommands =
-    lib.hm.dag.entryAfter [ "writeBoundary" ] "$DRY_RUN_CMD ${syncCommands}";
+    home.activation.opencodeSharedCommands =
+      lib.hm.dag.entryAfter [ "writeBoundary" ] "$DRY_RUN_CMD ${syncCommands}";
 
-  home.activation.opencodePluginSkills =
-    lib.hm.dag.entryAfter [ "opencodeConfig" ] "$DRY_RUN_CMD ${syncPluginSkills}";
+    home.activation.opencodePluginSkills =
+      lib.hm.dag.entryAfter [ "opencodeConfig" ] "$DRY_RUN_CMD ${syncPluginSkills}";
 
-  home.activation.opencodeAgents =
-    lib.hm.dag.entryAfter [ "opencodeConfig" ] "$DRY_RUN_CMD ${syncAgents}";
+    home.activation.opencodeAgents =
+      lib.hm.dag.entryAfter [ "opencodeConfig" ] "$DRY_RUN_CMD ${syncAgents}";
 
-  home.activation.opencodeCheckClaudeMem =
-    lib.hm.dag.entryAfter [ "opencodeConfig" ] "$DRY_RUN_CMD ${checkClaudeMem}";
+    home.activation.opencodeCheckClaudeMem =
+      lib.hm.dag.entryAfter [ "opencodeConfig" ] "$DRY_RUN_CMD ${checkClaudeMem}";
 
-  home.activation.claudeMemSharedSources =
-    lib.hm.dag.entryAfter [ "writeBoundary" ] "$DRY_RUN_CMD ${claudeMemSharedSources}";
+    home.activation.claudeMemSharedSources =
+      lib.hm.dag.entryAfter [ "writeBoundary" ] "$DRY_RUN_CMD ${claudeMemSharedSources}";
+  };
 }
