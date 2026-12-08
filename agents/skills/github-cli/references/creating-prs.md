@@ -17,9 +17,9 @@ The workflow rules, one PR = one commit, the filled-in repo template inside the 
 3. Write the message to a file rather than fighting shell quoting over multi-line Markdown, and preview before committing to it:
 
    ```bash
-   git commit -F msg.txt              # or: git commit --amend -F msg.txt
-   gh pr create --dry-run --fill      # prints the PR it would create, creates nothing
-   gh pr create --fill
+   git commit -F msg.txt                         # or: git commit --amend -F msg.txt
+   gh pr create --dry-run --fill --assignee @me  # prints the PR it would create, creates nothing
+   gh pr create --fill --assignee @me
    ```
 
 ## Shape the description for a human
@@ -66,10 +66,10 @@ gh repo view --json nameWithOwner -q .nameWithOwner   # gh's default base repo
 Then either form works:
 
 ```bash
-gh pr create --fill                                    # branch tracks origin, gh resolves the head itself
-gh pr create --fill --base main --head FORK_OWNER:BRANCH
+gh pr create --fill --assignee @me                     # branch tracks origin, gh resolves the head itself
+gh pr create --fill --assignee @me --base main --head FORK_OWNER:BRANCH
 ```
 
 `--head user:branch` accepts only a **user** as the owner. A fork living under an organisation cannot be expressed this way (cli/cli#10093), so let auto-detection handle it, which means making sure the branch is pushed and tracking `origin` before calling `gh pr create`.
 
-Pushing and opening the PR are the user's to run. Print the push command, then the `gh pr create` command, and hand both over.
+Pushing and opening the PR are the user's to run. Print the push command, then the `gh pr create` command with `--assignee @me`, and hand both over.
