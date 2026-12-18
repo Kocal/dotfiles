@@ -20,6 +20,13 @@ These rules win over any skill or plugin that says otherwise, notably on pushing
 - Before handing back, run the project's checks. Look in this order: its `AGENTS.md`, the `composer.json` and `package.json` scripts, the `Makefile`, the CI workflow. Report what ran and what failed.
 - After a UI change, open the page in the chrome-devtools browser and read the console. Load `a11y-debugging` when the change touches interaction or forms.
 
+## Sessions & context
+
+- Every API call re-reads the whole conversation, so context size drives cost. When a task is done and the next request is unrelated, suggest a fresh session (`/clear` in Claude Code) instead of carrying the old context along.
+- When I resume a long session after a break, suggest writing a short handoff note (the `claude-mem:handoff` skill where it exists) and continuing in a fresh session that reads it.
+- Delegate wide reading whose result fits in a summary (many files, long logs, broad searches) to a subagent. Keep targeted lookups inline.
+- A subagent sees none of the conversation: its brief carries every fact it needs (ticket key, IDs, file paths, decisions already made).
+
 ## Code
 
 - Code comments: none by default. Write one only when the "why" is non-obvious and absent from the code, in one short line. A comment never restates the code, cites a ticket number or states obvious context.
@@ -64,7 +71,7 @@ Defaults for Symfony applications when the project sets no rule of its own. Cont
 - Keep paragraphs short in every written medium (PR and MR descriptions, review comments, issues, blog posts, docs, code comments and docblocks): one idea each, three or four sentences at most, otherwise split. A very long paragraph is unreadable and nobody gets through it. PR descriptions and commit bodies keep their stricter budget of one or two sentences per paragraph. This does not contradict the no-hard-wrap rule above: a paragraph is still one line, and the break goes between two paragraphs, never inside a sentence.
 - Budget for a PR description or a commit body: three paragraphs at most, one or two sentences each. When a sentence carries two ideas joined by a comma plus "and" or "so", split it at the comma into two sentences instead of keeping it whole.
 - Same rule when briefing the natural-writing-editor agent: give it the two or three facts the reader needs, never the whole dossier. Feeding it everything is what produces the wall of text.
-- Prose that leaves this terminal (PR, commit, issue, review, doc, message) goes through the natural-writing-editor agent.
+- Prose that leaves this terminal (PR, commit, issue, review, doc, message) goes through the natural-writing-editor agent. The agent has no shell or MCP tools and only returns text: the main session posts it (`gh`, Jira, Slack).
 - When re-emitting the agent's output (heredoc, `--body`, a file, a terminal reply), copy it verbatim. Never re-wrap it on the way out; that is where the wrap usually creeps back in.
 - When a ticket or an issue points to existing code, link a permalink pinned to the SHA of `origin/<main>`, never a branch name. Check each line number with `git show origin/<main>:<path>`, not on the current branch, where the numbers drift.
 
