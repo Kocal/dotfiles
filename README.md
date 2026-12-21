@@ -52,7 +52,7 @@ nix/
   home/
     options.nix     dotfiles.dir option (defaults to ~/workspace/kocal/dotfiles)
     nix.nix         enables flakes in ~/.config/nix/nix.conf
-    homebrew.nix    Homebrew taps, brews and casks (CLI tools, GUI apps, fonts, Claude Code)
+    homebrew.nix    Homebrew taps, brews and casks (CLI tools, GUI apps, fonts, Claude Code, Codex)
     git.nix         programs.git: SSH signing via 1Password's op-ssh-sign
     zsh.nix         zsh + Starship, aliases, shell functions
     neovim.nix      programs.neovim: plugins, treesitter, vimrc
@@ -63,7 +63,7 @@ nix/
     agents.nix      MCP servers shared by Claude Code, OpenCode and Codex
     claude.nix      ~/.claude/* symlinked out-of-store to nix/home/claude/ and agents/, perso and boulot (not boulot-ext)
     opencode.nix    OpenCode config, permissions and plugins (files in nix/home/opencode/), perso only
-    codex.nix       Codex config, rules, subagents and skills, boulot only
+    codex.nix       Codex config, rules, subagents and skills, every machine
 ```
 
 ### Packages
@@ -72,7 +72,7 @@ CLI tools are Homebrew formulae, listed in `brews` in `nix/home/homebrew.nix`. `
 
 VS Code is a cask too: `home/vscode.nix` sets `programs.vscode.package = null`, so home-manager only manages its settings and extensions.
 
-GUI apps, the JetBrains Mono Nerd Font and Claude Code are Homebrew casks, listed in `nix/home/homebrew.nix`. App casks install into `/Applications` and update in place, unlike read-only Nix store copies. Claude Code uses `claude-code@latest`, which gets new releases sooner than the plain `claude-code` cask. Current casks include 1Password, OrbStack, JetBrains Toolbox, Firefox, Rectangle Pro, UTM, VS Code, VLC, and others. OpenCode, Cloudflare WARP, Google Chrome, the Android platform tools, Brave, mGBA, Ankama, YACReader, Notion, Transmission, Ultimaker Cura and Tailscale are personal-only. Claude and Claude Code are installed on perso and boulot, not on boulot-ext.
+GUI apps, the JetBrains Mono Nerd Font, Claude Code and Codex are Homebrew casks, listed in `nix/home/homebrew.nix`. App casks install into `/Applications` and update in place, unlike read-only Nix store copies. Claude Code uses `claude-code@latest`, which gets new releases sooner than the plain `claude-code` cask. Current casks include 1Password, OrbStack, JetBrains Toolbox, Firefox, Rectangle Pro, UTM, VS Code, VLC, and others. OpenCode, Cloudflare WARP, Google Chrome, the Android platform tools, Brave, mGBA, Ankama, YACReader, Notion, Transmission, Ultimaker Cura and Tailscale are personal-only. Claude and Claude Code are installed on perso and boulot, not on boulot-ext.
 
 Each switch generates a Brewfile and runs `brew bundle --no-upgrade`, which installs missing formulae and casks but never upgrades or uninstalls anything. The module writes every fully qualified entry (`tap/name`, i.e. from a third-party tap) with `trusted: true` in the Brewfile, so `brew bundle` trusts it itself. If Homebrew isn't installed in `/opt/homebrew`, the step is skipped with a warning.
 
@@ -81,7 +81,7 @@ Each switch generates a Brewfile and runs `brew bundle --no-upgrade`, which inst
 `flake.nix` builds one config per machine through a `mkHome` helper, each passing a `profile` (`perso` or `boulot`). Almost everything is shared; the profile adds per-machine extras via `lib.optionals`:
 
 - **perso only**: the yt-dlp and upsun-cli brews (with the upsun tap), the OpenCode, Cloudflare WARP, Google Chrome, Android platform tools, Brave, mGBA, Ankama, YACReader, Notion, Transmission, Ultimaker Cura and Tailscale casks (`home/homebrew.nix`), the OpenCode config (`home/opencode.nix`), JDK 21 and 25 (`openjdk@*` brews, wired up in `home/java.nix`), and PHP 8.1 with its EOL `permittedInsecurePackages` entry (`home/php.nix`). Perso also gets Node from Vite+ (`home/vite-plus.nix`) instead of fnm.
-- **boulot only**: the awscli and k9s brews, the Codex config (`home/codex.nix`), and Node from fnm (`home/node.nix`).
+- **boulot only**: the awscli and k9s brews, and Node from fnm (`home/node.nix`).
 - **perso and boulot, not boulot-ext**: the Claude and Claude Code casks and the Claude Code config (`home/claude.nix`). They follow the `dotfiles.claude.enable` option, which is set from the config name instead of the profile.
 - **shared** (both machines): everything else, VLC included.
 
@@ -99,7 +99,7 @@ To scope a package to one machine, wrap it in `lib.optionals (profile == "perso"
 - **agents** (`home/agents.nix`): the MCP servers used by every agent, defined once. The module also runs a LaunchAgent that sends SIGTERM to the shared debug Chrome Canary (the one the chrome-devtools MCP drives) when macOS announces a logout, restart or shutdown, because a "beforeunload" dialog held by the MCP keeps that Chrome from quitting and aborts restarts and macOS updates. Its log is `~/Library/Logs/chrome-devtools-mcp-quit-on-logout.log`.
 - **opencode** (`home/opencode.nix`): see [OpenCode](#opencode).
 - **codex** (`home/codex.nix`): see [Codex](#codex).
-- **modern-web-guidance** (`home/modern-web-guidance.nix`): the Modern Web Guidance skill is installed by hand into `agents/skills/` with `npx -y modern-web-guidance@latest install -g -a claude-code --copy -y`, and Claude Code and OpenCode both read it from there (the activation prints that command when the skill is missing). It is listed in `dotfiles.agents.unversionedSkills`, so the `.gitignore` generated by `home/claude.nix` keeps it out of git. The module also sets `DISABLE_TELEMETRY=1`, which turns off Claude Code's own telemetry too. On the boulot profile, the activation also looks in `~/.agents/skills/`, where Codex reads skills, and prints the same command with `-a codex`. On boulot-ext it only looks there.
+- **modern-web-guidance** (`home/modern-web-guidance.nix`): the Modern Web Guidance skill is installed by hand into `agents/skills/` with `npx -y modern-web-guidance@latest install -g -a claude-code --copy -y`, and Claude Code and OpenCode both read it from there (the activation prints that command when the skill is missing). It is listed in `dotfiles.agents.unversionedSkills`, so the `.gitignore` generated by `home/claude.nix` keeps it out of git. The module also sets `DISABLE_TELEMETRY=1`, which turns off Claude Code's own telemetry too. On every machine, the activation also looks in `~/.agents/skills/`, where Codex reads skills, and prints the same command with `-a codex`. On boulot-ext it only looks there.
 - **rsdoctor-analysis** (`home/rsdoctor-analysis.nix`): the Rsdoctor skill, which analyzes Rspack and Webpack bundles from Rsdoctor data, is set up like modern-web-guidance: installed by hand with `pnpm dlx skills add rstackjs/agent-skills --skill rsdoctor-analysis -g -a claude-code --copy -y` (the activation prints that command when it is missing, with `npx -y` in place of `pnpm dlx` on the boulot profile) and listed in `dotfiles.agents.unversionedSkills` to stay out of git. Without `-a claude-code --copy`, the `skills` CLI installs it in `~/.agents/skills/` instead of the repo.
 - **docker** (`home/docker.nix`): `~/.docker/config.json` symlinked out-of-store to `nix/home/docker/config.json`, so `docker login` / `docker context use` writes land in the repo instead of failing against a read-only store path. Sets `credsStore = osxkeychain` (the helper OrbStack ships); this replaced a stray global `ecr-login` default that broke every Docker Hub pull once the Brew-installed helper disappeared in the Nix migration.
 
@@ -134,7 +134,7 @@ A running OpenCode background service keeps the plugins it already loaded. After
 
 ### Codex
 
-The boulot profile sets up Codex: next to Claude Code on `boulot`, as the only agent on `boulot-ext`. Codex itself is installed by hand, outside Nix, and `home/codex.nix` points it at the same `agents/` folder:
+Every machine gets Codex, from the `codex` cask: next to Claude Code on `perso` and `boulot`, as the only agent on `boulot-ext`. `home/codex.nix` points it at the same `agents/` folder:
 
 - `~/.codex/AGENTS.md` is the shared `agents/AGENTS.md`, and `~/.codex/prompts` is `agents/commands/`, so `/review` becomes `/prompts:review`.
 - Each `agents/subagents/*.md` becomes a custom agent in `~/.codex/agents/<name>.toml`, with the Markdown body as its instructions. The Claude-only fields (`tools`, `model`, `memory`) and the agent memory section are dropped.

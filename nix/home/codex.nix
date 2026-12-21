@@ -1,4 +1,4 @@
-{ config, inputs, lib, pkgs, profile, ... }:
+{ config, inputs, lib, pkgs, ... }:
 let
   agentsLink = path: config.lib.file.mkOutOfStoreSymlink "${config.dotfiles.dir}/agents/${path}";
 
@@ -99,7 +99,7 @@ let
   '';
 in
 {
-  config = lib.mkIf (profile == "boulot") {
+  config = {
     home.file = {
       ".codex/AGENTS.md".source = agentsLink "AGENTS.md";
       ".codex/prompts".source = agentsLink "commands";

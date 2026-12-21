@@ -67,6 +67,7 @@ let
     "rectangle-pro"
     "utm"
     "visual-studio-code" # settings and extensions stay in home/vscode.nix
+    "codex" # `codex` CLI, configured by home/codex.nix
   ]
   # machines that run Claude Code (home/claude.nix)
   ++ lib.optionals config.dotfiles.claude.enable [

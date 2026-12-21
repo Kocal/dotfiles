@@ -1,4 +1,4 @@
-{ config, lib, pkgs, profile, ... }:
+{ config, lib, pkgs, ... }:
 let
   skill = "modern-web-guidance";
 
@@ -8,10 +8,10 @@ let
       dir = "${config.dotfiles.dir}/agents/skills";
       command = "npx -y modern-web-guidance@latest install -g -a claude-code --copy -y";
     }
-    ++ lib.optional (profile == "boulot") {
+    ++ [{
       dir = "${config.home.homeDirectory}/.agents/skills";
       command = "npx -y modern-web-guidance@latest install -g -a codex -y";
-    };
+    }];
 
   checkSkill = pkgs.writeShellScript "modern-web-guidance-check" (lib.concatMapStrings (install: ''
     if [ ! -f "${install.dir}/${skill}/SKILL.md" ]; then

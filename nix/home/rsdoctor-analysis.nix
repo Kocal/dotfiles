@@ -11,10 +11,10 @@ let
       dir = "${config.dotfiles.dir}/agents/skills";
       command = "${runner} skills add rstackjs/agent-skills --skill ${skill} -g -a claude-code --copy -y";
     }
-    ++ lib.optional (profile == "boulot") {
+    ++ [{
       dir = "${config.home.homeDirectory}/.agents/skills";
       command = "${runner} skills add rstackjs/agent-skills --skill ${skill} -g -a codex -y";
-    };
+    }];
 
   checkSkill = pkgs.writeShellScript "rsdoctor-analysis-check" (lib.concatMapStrings (install: ''
     if [ ! -f "${install.dir}/${skill}/SKILL.md" ]; then
