@@ -2,19 +2,22 @@
 let
   skill = "modern-web-guidance";
 
-  install = if profile == "perso" then {
-    dir = "${config.dotfiles.dir}/agents/skills";
-    command = "npx -y modern-web-guidance@latest install -g -a claude-code --copy -y";
-  } else {
-    dir = "${config.home.homeDirectory}/.agents/skills";
-    command = "npx -y modern-web-guidance@latest install -g -a codex -y";
-  };
+  # One copy per agent on the machine: Claude Code reads the repo's agents/skills, Codex reads ~/.agents/skills.
+  installs =
+    lib.optional config.dotfiles.claude.enable {
+      dir = "${config.dotfiles.dir}/agents/skills";
+      command = "npx -y modern-web-guidance@latest install -g -a claude-code --copy -y";
+    }
+    ++ lib.optional (profile == "boulot") {
+      dir = "${config.home.homeDirectory}/.agents/skills";
+      command = "npx -y modern-web-guidance@latest install -g -a codex -y";
+    };
 
-  checkSkill = pkgs.writeShellScript "modern-web-guidance-check" ''
+  checkSkill = pkgs.writeShellScript "modern-web-guidance-check" (lib.concatMapStrings (install: ''
     if [ ! -f "${install.dir}/${skill}/SKILL.md" ]; then
       echo "${skill}: skill absent, lancer: ${install.command}" >&2
     fi
-  '';
+  '') installs);
 in
 {
   dotfiles.agents.unversionedSkills = [ skill ];

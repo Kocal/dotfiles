@@ -1,4 +1,4 @@
-{ config, lib, pkgs, profile, ... }:
+{ config, lib, pkgs, configName, ... }:
 let
   # Live path to this repo's claude config (working tree, not the Nix store).
   claudeSrc = "${config.dotfiles.dir}/nix/home/claude";
@@ -96,7 +96,15 @@ let
   '';
 in
 {
-  config = lib.mkIf (profile == "perso") {
+  # Keyed on the config name, not the profile: `boulot-ext` shares the boulot
+  # profile but only runs Codex.
+  options.dotfiles.claude.enable = lib.mkOption {
+    type = lib.types.bool;
+    default = lib.elem configName [ "perso" "boulot" ];
+    description = "Whether this machine gets Claude Code: its config, its casks and its copy of the hand-installed skills.";
+  };
+
+  config = lib.mkIf config.dotfiles.claude.enable {
     # Out-of-store symlinks so runtime edits/writes by Claude land back in the repo
     # (a plain `.source = ./file` would copy to a read-only store path, and writes
     # would fail). Whole directories are symlinked so new files (skills, memories)

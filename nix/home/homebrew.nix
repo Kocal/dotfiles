@@ -1,4 +1,4 @@
-{ lib, pkgs, profile, ... }:
+{ config, lib, pkgs, profile, ... }:
 let
   isPerso = profile == "perso";
   isBoulot = profile == "boulot";
@@ -68,10 +68,13 @@ let
     "utm"
     "visual-studio-code" # settings and extensions stay in home/vscode.nix
   ]
-  # perso-only casks
-  ++ lib.optionals isPerso [
+  # machines that run Claude Code (home/claude.nix)
+  ++ lib.optionals config.dotfiles.claude.enable [
     "claude" # desktop app, not in nixpkgs
     "claude-code@latest" # `claude`; the plain `claude-code` cask lags behind
+  ]
+  # perso-only casks
+  ++ lib.optionals isPerso [
     "opencode-desktop"
     "cloudflare-warp" # needs the signed system network extension
     "google-chrome" # nixpkgs google-chrome is linux-only
