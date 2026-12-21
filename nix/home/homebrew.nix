@@ -68,6 +68,7 @@ let
     "utm"
     "visual-studio-code" # settings and extensions stay in home/vscode.nix
     "codex" # `codex` CLI, configured by home/codex.nix
+    "chatgpt" # desktop app, Homebrew's replacement for the discontinued `codex-app` cask
   ]
   # machines that run Claude Code (home/claude.nix)
   ++ lib.optionals config.dotfiles.claude.enable [

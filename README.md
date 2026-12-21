@@ -134,7 +134,7 @@ A running OpenCode background service keeps the plugins it already loaded. After
 
 ### Codex
 
-Every machine gets Codex, from the `codex` cask: next to Claude Code on `perso` and `boulot`, as the only agent on `boulot-ext`. `home/codex.nix` points it at the same `agents/` folder:
+Every machine gets Codex, from the `codex` cask: next to Claude Code on `perso` and `boulot`, as the only agent on `boulot-ext`. The desktop app comes from the `chatgpt` cask, Homebrew's replacement for the discontinued `codex-app` cask. `home/codex.nix` points Codex at the same `agents/` folder:
 
 - `~/.codex/AGENTS.md` is the shared `agents/AGENTS.md`, and `~/.codex/prompts` is `agents/commands/`, so `/review` becomes `/prompts:review`.
 - Each `agents/subagents/*.md` becomes a custom agent in `~/.codex/agents/<name>.toml`, with the Markdown body as its instructions. The Claude-only fields (`tools`, `model`, `memory`) and the agent memory section are dropped.
