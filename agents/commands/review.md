@@ -1,30 +1,19 @@
-Review a pull request by checking it out locally for full access to files and git history.
+Review the pull request `$ARGUMENTS` (a number, or a full GitHub URL) with full access to its files and git history. Report only: change nothing and post nothing.
 
-## Steps
+## Setup
 
-1. **Parse args**: extract the PR number from `$ARGUMENTS` — handle plain number (`3505`) or full URL (`https://github.com/org/repo/pull/3505`).
+- Check the PR out in its own worktree, so my current branch and uncommitted work stay untouched: `gh pr checkout <number> --worktree .claude/worktrees/pr<number>`. If that worktree already exists, reuse it.
+- Diff against the PR's real base, freshly fetched, never a local branch that may be stale and never a hardcoded `main`: read `baseRefName` with `gh pr view`, run `git fetch <canonical remote> <baseRefName>`, then `git diff FETCH_HEAD...HEAD`.
 
-2. **Save current branch**: run `git branch --show-current` (or `git rev-parse --abbrev-ref HEAD`) to know where to return.
+## What a good review does
 
-3. **Fetch PR metadata**: run `gh pr view <number> --json title,body,baseRefName,headRefName,author,labels,state` to get the base branch and description.
+It judges whether the PR does what its description claims, and finds what would break: bugs, security problems, missing tests, public API or config changes nobody mentions. Read the surrounding code, not only the hunks. Confirm each issue against the code before reporting it, and say what you could not check. Also say where the description, the code, the tests and the docs disagree.
 
-4. **Checkout PR locally**: run `gh pr checkout <number>`. This creates a local tracking branch for the PR.
+## Output
 
-5. **Explore commits**: run `git log <baseRefName>..HEAD --oneline` to list all commits in the PR.
+- **Overview**: what the PR does and why
+- **Issues**: one line each, severity-tagged, with `path:line`
+- **Suggestions**: non-blocking improvements
+- **Verdict**: approve / request changes / needs discussion
 
-6. **Diff**: run `git diff <baseRefName>...HEAD --stat`, then the full diff. When it is large, read it file by file, most critical files first.
-
-7. **Analyze**: read critical changed files with the Read tool. Check tests, interfaces, config, docs.
-
-8. **Write review** with these sections:
-   - **Overview**: what the PR does and why
-   - **Issues**: bugs, security concerns, missing tests — one line each, severity-tagged
-   - **Suggestions**: non-blocking improvements
-   - **Verdict**: approve / request changes / needs discussion
-
-9. **Restore original branch**: run `git switch <original-branch>` after the review is done.
-
-## Notes
-
-- Always use the `baseRefName` from the PR metadata — never hardcode `main`.
-- If the repo has no local remote for the PR's fork, `gh pr checkout` handles it automatically.
+Leave the worktree in place if I am likely to ask for changes on the branch, otherwise remove it with `git worktree remove`.

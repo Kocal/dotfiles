@@ -115,7 +115,6 @@ $ pnpm run encore production
 4. **Generate the lockfile.** `cd test_apps/lowest-peers-<topic> && pnpm install --ignore-workspace`. Commit `pnpm-lock.yaml`.
 5. **Smoke-test locally.** From inside the app directory: `(cd ../..; pnpm pack --out webpack-encore.tgz) && pnpm add --ignore-workspace --save-dev ../../webpack-encore.tgz && pnpm run encore dev && pnpm run encore production`. Inspect `public/build/app.js` to confirm the build emitted JS (no residual TS syntax, no errors).
 6. **Register in CI.** Add a matrix entry in `.github/workflows/testing_apps.yml` next to the sibling `lowest peers (…)` entries, using the script block above.
-7. **Update memory if a new convention emerges** (scope of versions covered, new Encore API exercised, etc.).
 
 ## Examples
 

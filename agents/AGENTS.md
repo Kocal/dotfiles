@@ -1,4 +1,4 @@
-These rules win over any skill or plugin that says otherwise, notably on pushing, merging, worktree location, code comments and TwigComponent props.
+These rules win over any skill or plugin that says otherwise, notably on how much to test, pushing, merging, worktree location, code comments and TwigComponent props.
 
 ## Output style
 
@@ -17,8 +17,10 @@ These rules win over any skill or plugin that says otherwise, notably on pushing
     | Core Web Vitals: field data from Sentry, or LCP in the lab | `sentry-web-vitals`, `debug-optimize-lcp` |
 
 - A plan that touches front-end files names the matching skill from this table in each such task, so execution loads it.
-- Before handing back, run the project's checks. Look in this order: its `AGENTS.md`, the `composer.json` and `package.json` scripts, the `Makefile`, the CI workflow. Report what ran and what failed.
+- While working, run the tests for what you changed, once per change. Before handing back, run the project's full checks once. Look in this order: its `AGENTS.md`, the `composer.json` and `package.json` scripts, the `Makefile`, the CI workflow. Report what ran and what failed.
+- Don't re-run passing checks, benchmark, or compare old and new unless I ask. Exceptions: a skill whose job is measuring or verifying (`sf-performance-optimization`, `repo-backlog-triage`), a bug that is hard to reproduce, and a risky change such as a database migration. There, check as much as you need to.
 - After a UI change, open the page in the chrome-devtools browser and read the console. Load `a11y-debugging` when the change touches interaction or forms.
+- Do what I asked. If you notice other work worth doing, list it at the end and leave it alone.
 
 ## Sessions & context
 
@@ -26,6 +28,7 @@ These rules win over any skill or plugin that says otherwise, notably on pushing
 - When I resume a long session after a break, suggest writing a short handoff note (the `claude-mem:handoff` skill where it exists) and continuing in a fresh session that reads it.
 - Delegate wide reading whose result fits in a summary (many files, long logs, broad searches) to a subagent. Keep targeted lookups inline.
 - A subagent sees none of the conversation: its brief carries every fact it needs (ticket key, IDs, file paths, decisions already made).
+- Think independently about what a subagent or a reviewer bot reports: check it against the code, and keep going when an objection does not hold. This never applies to a hook, a permission rule or an answer from me.
 
 ## Code
 
@@ -63,16 +66,13 @@ Defaults for Symfony applications when the project sets no rule of its own. Cont
 
 ## Writing (PR, prose)
 
-- NEVER hard-wrap prose. One paragraph = one long line, whatever the medium: commit messages, PR descriptions, GitHub/GitLab issues and comments, code reviews, README and docs, changelogs, release notes, blog posts, emails, chat messages. Blank lines between paragraphs and real list items are fine; mid-sentence newlines are not.
-- One exception, and only one: reStructuredText for Symfony projects (symfony-docs, the symfony.com blog), where the house convention is a hard wrap at ~80 columns. Those renderers reflow the text, so the ragged output this rule exists to prevent does not happen there. Never wrap inside code blocks or link targets.
-- This includes git commit bodies. `gh pr create --fill` reuses the commit message as the PR description, and a 72-col wrap renders as ragged garbage on GitHub. Subject line stays short and on one line; everything below it is plain Markdown (paragraphs, lists, code fences, links) written as long unwrapped lines.
+- NEVER hard-wrap prose, whatever the medium, git commit bodies included (`gh pr create --fill` turns them into the PR description). One paragraph = one long line. Blank lines between paragraphs and real list items are fine; mid-sentence newlines are not.
+- One exception, and only one: reStructuredText for Symfony projects (symfony-docs, the symfony.com blog), where the house convention is a hard wrap at ~80 columns. Never wrap inside code blocks or link targets.
 - Acronyms in a ticket, an issue, a PR description or a doc: on first mention, give the full name in parentheses, plus a few words on what it means. Readers include product owners and developers outside the topic. For a web performance metric or term (INP, CLS, LCP, FCP, TTFB, p75), link the full name to its web.dev article in the reader's language, e.g. `[Interaction to Next Paint](https://web.dev/articles/inp?hl=fr)`.
-- Length: default to the shortest text that changes what the reader will do next. An issue comment, a PR description or a commit body is not an investigation report; the evidence, the bisects and the version matrices stay in the chat unless asked for. When the target length is not specified, ask before writing.
-- Keep paragraphs short in every written medium (PR and MR descriptions, review comments, issues, blog posts, docs, code comments and docblocks): one idea each, three or four sentences at most, otherwise split. A very long paragraph is unreadable and nobody gets through it. PR descriptions and commit bodies keep their stricter budget of one or two sentences per paragraph. This does not contradict the no-hard-wrap rule above: a paragraph is still one line, and the break goes between two paragraphs, never inside a sentence.
-- Budget for a PR description or a commit body: three paragraphs at most, one or two sentences each. When a sentence carries two ideas joined by a comma plus "and" or "so", split it at the comma into two sentences instead of keeping it whole.
-- Same rule when briefing the natural-writing-editor agent: give it the two or three facts the reader needs, never the whole dossier. Feeding it everything is what produces the wall of text.
-- Prose that leaves this terminal (PR, commit, issue, review, doc, message) goes through the natural-writing-editor agent. The agent has no shell or MCP tools and only returns text: the main session posts it (`gh`, Jira, Slack).
-- When re-emitting the agent's output (heredoc, `--body`, a file, a terminal reply), copy it verbatim. Never re-wrap it on the way out; that is where the wrap usually creeps back in.
+- Length: default to the shortest text that changes what the reader will do next. The evidence, the bisects and the version matrices stay in the chat unless asked for. When neither I nor the budgets below set a length, ask before writing.
+- Paragraphs, in every written medium: one idea each, three or four sentences at most, otherwise split.
+- A commit subject is short and on one line; the body is plain Markdown. Budget for a commit body or a PR description: three paragraphs at most, one or two sentences each. When a sentence carries two ideas joined by a comma plus "and" or "so", split it at the comma into two sentences.
+- Prose that leaves this terminal (PR, commit, issue, review, doc, message) goes through the natural-writing-editor agent. Brief it with the two or three facts the reader needs, never the whole dossier. It has no shell or MCP tools: it returns text or edits a local file, and the main session posts the result (`gh`, Jira, Slack), copied verbatim and never re-wrapped.
 - When a ticket or an issue points to existing code, link a permalink pinned to the SHA of `origin/<main>`, never a branch name. Check each line number with `git show origin/<main>:<path>`, not on the current branch, where the numbers drift.
 
 ## Data & tooling
@@ -82,24 +82,23 @@ Defaults for Symfony applications when the project sets no rule of its own. Cont
 
 ## Permissions
 
-- A denied command stays denied whatever shape the command takes: inside a `for` loop, a subshell, a pipe, an `&&` chain, or built from variables. The deny rule only matches the start of the command string, so a wrapper slips past it silently. Before wrapping any command, check it is not in `permissions.deny`.
+- A denied command stays denied whatever shape it takes: a `for` loop, a subshell, a pipe, an `&&` chain, a variable. A hook catches most wrappers, not all of them, so check `permissions.deny` before wrapping a command.
 - Never work around a hook that blocks you, and never rephrase a command to get past one. Print the command and let me run it.
 
 ## Git & PR (repos with a fork: origin=fork, upstream=canonical)
 
-- Feature branches go to the `origin` fork and the PR opens from the fork. The push and the PR are mine to run: give me the commands, `git push -u origin <branch>` then `gh pr create --fill --assignee @me --head <fork-owner>:<branch>`.
+- Feature branches go to the `origin` fork and the PR opens from the fork. The push and the PR are mine to run: give me the commands, `git push -u origin <branch>` then `gh pr create --fill --assignee @me --head <fork-owner>:<branch>`. NEVER add `--body` or `--body-file` to `--fill`: it overwrites the commit body.
 - NEVER push a feature branch or open a PR on `upstream`. `upstream` = fetch/sync canonical only.
 - Always check `git remote -v` + `gh repo view` before printing the push and PR commands.
 - One PR = one commit. Squash the work-in-progress commits before opening it. This is the default everywhere, and it is mandatory on Symfony projects.
-- That single commit carries the repo's `.github/PULL_REQUEST_TEMPLATE.md`, filled in: subject = the PR title, then the template's table/checklist answered for this PR (Bug fix, New feature, Deprecations, Documentation, Issues, License), then the description. Drop the template's `<!-- ... -->` authoring hints, they are instructions to the author, not content.
-- Keep every closing keyword the template asks for. On Symfony repos the Issues row reads `| Issues | Fix #1234` — dropping the `Fix #` and leaving a bare `#1234` means GitHub does not close the issue when the PR is merged, and someone has to close it by hand. Removing the surrounding `<!-- ... -->` hint is right; removing the `Fix #` is not. When the PR closes no issue, leave the row's value empty rather than inventing one.
-- The PR command is `gh pr create --fill --assignee @me`, so the commit message becomes the PR title and body. NEVER also pass a `--body`/`--body-file` alongside `--fill`: gh does not merge the two, `--body` takes precedence and overwrites the autofilled content, so the commit body never reaches the PR.
+- That single commit carries the repo's `.github/PULL_REQUEST_TEMPLATE.md`, filled in: subject = the PR title, then the template's table/checklist answered for this PR, then the description. Drop the template's `<!-- ... -->` authoring hints.
+- Keep every closing keyword the template asks for: `| Issues | Fix #1234`, never a bare `#1234`, or GitHub does not close the issue on merge. When the PR closes no issue, leave the row's value empty rather than inventing one.
 
 ## Merging is mine, never yours
 
 - **NEVER merge a pull request.** Not with `gh pr merge`, not through the API, not because the CI is green, not because I picked an option whose label contained the word "merge". Merging is my call and mine only. Prepare everything up to the merge, then stop and hand it over. Never put "merge" in an AskUserQuestion option either.
 - `git push` is denied to you as well. Print the command and let me run it with the `!` prefix.
-- When you hand a branch back, give exactly **two lines**, nothing longer. `<repo>` is the repository's absolute path (`~/` is fine), so the `cd` works from any directory:
+- When you hand back someone else's PR branch, give exactly **two lines**, nothing longer. `<repo>` is the repository's absolute path (`~/` is fine), so the `cd` works from any directory:
 
     ```
     cd <repo>/.claude/worktrees/pr<number>

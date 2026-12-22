@@ -79,10 +79,11 @@ When you cannot verify something in the environment you have — a port already 
 
 ## Reworking a Contributor's Branch
 
-When the decision is "rework it", two things hold on every repository:
+When the decision is "rework it", three things hold on every repository:
 
 - Check `maintainerCanModify` first. Without it you can only comment.
 - **Run `/simplify` on the branch before handing it back.** Once the work is correct and green, it still has to be good — the pass catches the things a working diff hides: an assertion that pins an ordering the production path never emits, a method spliced between a docblock and the member it documents, a private temp directory where the class already has a shared one, an idiom that diverges from every sibling in the file. Judge each finding rather than applying it blindly, and say which ones you skipped and why.
+- Apply the reviewer's points yourself. Do not answer them in a reply on the author's behalf.
 
 The rest of the procedure comes from the repo's review skill when it has one (see Repo Skills First). Without one, follow these steps:
 
@@ -109,21 +110,6 @@ A close is a message to a person who spent their evenings on this. State the ver
 Route the text through the `natural-writing-editor` agent, or whatever prose-editing process the user has configured.
 
 The decision to close authorizes the close, the comment included. It does not extend any further: merging and pushing still need the user, however natural the next step feels once an item is settled.
-
-## Red Flags
-
-| Thought | Reality |
-|---|---|
-| "CI is green, I can merge this" | You never merge. And green only covers what ran. |
-| "They picked the option that said merge" | Option labels are not authorization for irreversible acts. |
-| "The failing test proves the PR is broken" | Check whether your environment caused it before blaming the branch. |
-| "v3 and v4 look similar, one code path is fine" | Install both and run the suite. Similar is not identical. |
-| "I'll present these three together, they're related" | One item, one decision. |
-| "The remaining items are obvious, I'll batch them" | The user asked to decide each one. |
-| "I'll note the reviewer's points in a reply and move on" | If the decision was to rework, apply them; don't answer on the author's behalf. |
-| "`gh pr list` gave me the open PRs" | It gave you the first 30 of them. Pass `--limit` and check the count. |
-| "I'll judge this one on its own merits" | First check whether another open item supersedes it or collides with it. |
-| "This skill's rework steps are enough here" | If the repo ships its own review skill, load it: it carries that project's conventions. |
 
 ## Keep State Durable
 

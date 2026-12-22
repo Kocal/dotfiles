@@ -3,7 +3,7 @@
   "cleanupPeriodDays": 365,
   "env": {
     "CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS": "1",
-    "CLAUDE_CODE_SUBAGENT_MODEL": "claude-sonnet-5-5",
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet",
     "CLAUDE_CODE_ENABLE_PROMPT_SUGGESTION": "false",
     "CLAUDE_MEM_MODEL": "claude-haiku-5-5"
   },
